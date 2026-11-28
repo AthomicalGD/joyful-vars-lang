@@ -1,0 +1,52 @@
+// semântica de valor, types aninhados, passagem e retorno de instâncias
+type Ponto {
+    int x, int y
+
+    method mover(own, int dx, int dy) returns nil {
+        x += dx
+        own.y += dy
+    }
+
+    method texto(own) returns string {
+        -> "(@x, @y)"
+    }
+}
+
+type Linha {
+    Ponto a
+    Ponto b
+
+    method tamanho2(own) returns int {
+        int dx = b.x - a.x
+        int dy = b.y - a.y
+        -> dx * dx + dy * dy
+    }
+}
+
+function origem() returns Ponto {
+    Ponto p
+    -> p
+}
+
+function deslocado(Ponto p) returns Ponto {
+    p.mover 1, 1                    // altera só a cópia
+    -> p
+}
+
+function main() returns nil {
+    Ponto p
+    p.mover(2, 3)
+    Ponto q = p                      // cópia
+    q.mover 10, 10
+    outline p.texto()
+    outline q.texto()
+    Ponto r = deslocado(p)
+    outline p.texto() + " " + r.texto()
+    Linha l
+    l.b = q
+    l.b.mover(-12, -13)
+    outline l.b.texto()
+    outline l.tamanho2()
+    outline origem().texto()
+    outline deslocado(origem()).x
+}

@@ -1,0 +1,24 @@
+function main() returns nil {
+    int n = enter()
+    fp x = enter()
+    bool b = enter()
+    chr c = enter()
+    string s = enter()
+    int arr v = 2
+    v[1] = enter()
+    outline n + 1
+    outline x * 2
+    outline !b
+    outline c
+    outline s + "!"
+    outline v[1]
+    string t = "<" + enter() + ">"   // dentro de expressão: string
+    outline t
+    outline toint("12") + toint(3.9) + toint('A')
+    outline tofp("2.5") + tofp(1)
+    outline len("abcd") + len(tostr(123))
+    outline substr("compilador", 3, 4)
+    outline abs(-3) + abs(2)
+    outline abs(-2.5)
+    outline sqrt(16.0) + sqrt(2)
+}

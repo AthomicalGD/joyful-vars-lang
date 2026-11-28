@@ -1,0 +1,54 @@
+// precedência e regras de tipo da seção II
+function main() returns nil {
+    int x = 3
+    outline -x^2                 // -(x^2) = -9
+    outline 2^3^2                // 512
+    outline 2 ^ -1               // 0.5
+    outline 2 ^ 10               // 1024
+    outline 2.0 ^ 3              // 8.0
+    outline 7 / 2                // 3
+    outline 7 / 2.0              // 3.5
+    outline -7 / 2               // -3 (trunca para zero)
+    outline -7 % 3               // -1
+    outline 1 << 4 | 1           // 17
+    outline 12 & 10              // 8
+    outline bxor(12, 10)         // 6
+    outline ~0                   // -1
+    outline 256 >> 2             // 64
+    bool ok = !(x > 2) || 3.5 == 3.5
+    outline ok                   // true
+    outline 1 + 2 * 3 - 4        // 3
+    outline (1 + 2) * 3          // 9
+    outline 10 - 2 - 3           // 5
+    outline x > 1 && x < 5 ? "dentro" : "fora"
+    outline true ? 1 : 2.5       // 1.0
+    string s = "a = " + 7 / 2
+    outline s                    // a = 3
+    outline "b" < "ba"           // true
+    outline "abc" == "abc"       // true
+    chr c = 'a'
+    int ci = c + 1               // chr -> int
+    outline ci                   // 98
+    outline tochr(ci)            // b
+    fp f = 3                     // int -> fp
+    outline f                    // 3.0
+    outline 'z' > 'a'            // true
+    outline 10 / 4 * 4           // 8
+    int y = 5
+    y += 2
+    y *= 3
+    y -= 1
+    y /= 4
+    y %= 3
+    outline y                    // 2
+    fp z = 2.0
+    z ^= 3
+    outline z                    // 8.0
+    int p = 3
+    p ^= 2
+    outline p                    // 9
+    string t = "x"
+    t += 1
+    t += true
+    outline t                    // x1true
+}

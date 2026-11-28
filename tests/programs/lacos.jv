@@ -1,0 +1,40 @@
+function main() returns nil {
+    int i = 0
+    while i < 10 with i++ do {
+        if i % 2 == 0 {
+            continue                 // ainda executa i++
+        }
+        if i > 7 {
+            break
+        }
+        out "@i "
+    }
+    outline ""
+    int j = 10
+    int k = 0
+    while k < 5 && j > 0 with k++, j -= 2 do {
+        out "@k:@j "
+    }
+    outline ""
+    int n = 3
+    while n > 0 do {
+        out n
+        n--
+    }
+    outline ""
+    int a = 0
+    while true do {
+        a++
+        if a == 4 { break }
+    }
+    outline a
+    int x = 0
+    while x < 3 with x++ do {
+        int y = 0
+        while y < 3 with y++ do {
+            if y == 1 { continue }
+            out "@x@y "
+        }
+    }
+    outline ""
+}

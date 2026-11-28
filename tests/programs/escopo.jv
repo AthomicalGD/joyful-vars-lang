@@ -1,0 +1,27 @@
+int x = 1
+fixed fp PI = 3.14159
+fixed string VERSAO = "v" + 1 + "." + 0
+int arr tab = 2 + 1
+fixed int K = 2 ^ 4 - 1
+bool flag = K > 10 && true
+
+function mostra() returns nil {
+    outline x
+}
+
+function main() returns nil {
+    outline x
+    int x = 10                       // sombreia a global
+    outline x
+    if true {
+        int x = 20
+        outline x
+    }
+    outline x
+    mostra()
+    outline PI
+    outline VERSAO
+    outline K
+    outline flag
+    outline len(tab)
+}

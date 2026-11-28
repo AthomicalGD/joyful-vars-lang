@@ -1,0 +1,58 @@
+fixed int N = 4
+int arr global = N * 2
+
+type Disco {
+    fp raio = 1.0
+    string nome = "?"
+
+    method area(own) returns fp {
+        -> 3.0 * raio^2
+    }
+}
+
+type Turma {
+    string arr nomes = 2
+    Disco arr discos = 2
+}
+
+function preencher(int arr v, int base) returns nil {
+    int i = 0
+    while i < len(v) with i++ do {
+        v[i] = base + i
+    }
+}
+
+function total(int arr v) returns int {
+    int s = 0
+    int i = 0
+    while i < len(v) with i++ do {
+        s += v[i]
+    }
+    -> s
+}
+
+function main() returns nil {
+    int arr notas = 10
+    notas[2] = 7
+    outline len(notas)
+    outline notas[2] + notas[3]
+    int n = 3
+    int arr dyn = n + 2
+    preencher dyn, 10
+    outline total(dyn)               // 10+11+12+13+14 = 60
+    preencher(global, 1)
+    outline total(global)            // 1..8 = 36
+    outline len(global)
+    Disco arr ds = 3
+    outline ds[1].nome
+    outline ds[2].area()
+    ds[0].raio = 2.0
+    outline ds[0].area()
+    string arr palavras = 2
+    outline "[" + palavras[0] + "]"
+    Turma t
+    t.nomes[1] = "Bia"
+    t.discos[1].raio = 3.0
+    outline "@t.nomes[1] @{t.discos[1].area()} @t.discos[0].nome"
+    outline len(t.discos)
+}

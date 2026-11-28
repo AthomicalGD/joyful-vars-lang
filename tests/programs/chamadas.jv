@@ -1,0 +1,58 @@
+// chamadas estilo Ruby e resolução pela tabela de símbolos
+function f(int n) returns int {
+    -> n * 10
+}
+
+function limpar() returns nil {
+    outline "limpo"
+}
+
+function soma(int a, int b) returns int {
+    -> a + b
+}
+
+type Conta {
+    string titular, fp saldo
+
+    method depositar(own, fp valor) returns nil {
+        saldo += valor
+    }
+
+    fixed fp TAXA = 0.02
+
+    method saldoLiquido(own) returns fp {
+        -> saldo * (1 - TAXA)
+    }
+
+    method dobro(fp v) returns fp {
+        -> v * 2
+    }
+
+    method resumo(own) returns string {
+        -> "@titular: @{saldoLiquido()}"
+    }
+}
+
+function main() returns nil {
+    int x = 5
+    int a = f -1                 // f é função: f(-1)
+    int b = x -1                 // x é variável: x - 1
+    outline a
+    outline b
+    int c = soma 2, 3
+    outline c
+    limpar
+    limpar()
+    Conta k
+    k.titular = "Ana"
+    k.depositar 100.0
+    k.depositar(50)
+    outline k.saldoLiquido()
+    fp s = k.saldoLiquido
+    outline s
+    outline k.resumo()
+    outline Conta.dobro(2.5)
+    outline k.dobro(1.5)
+    outline f(2) + f(3)
+    ->
+}

@@ -1,0 +1,37 @@
+/* comentário de bloco
+   em várias linhas */
+fixed int A = 1; fixed int B = 2     // ';' separa sentenças na mesma linha
+
+function soma3(int a,
+               int b,
+               int c) returns int {
+    -> a +
+       b +
+       c
+}
+
+function main() returns nil {
+    int x = soma3(1,
+                  2, 3)
+    outline x
+    if x > 5 {
+        outline "maior"
+    }
+    else {
+        outline "menor"
+    }
+    if x == 1 {
+        outline "um"
+    }
+    else if x == 6 {
+        outline "seis"
+    } else {
+        outline "outro"
+    }
+    int y = A + B; outline y
+    bool cond = x > 1 &&
+                y < 10
+    outline cond
+    int z = (1 + /* meio */ 2)
+    outline z
+}

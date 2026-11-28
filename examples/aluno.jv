@@ -1,0 +1,55 @@
+fixed int MAX = 3                   // constante global
+int chamadas = 0                    // variável global
+
+type Aluno {
+    string nome
+    fp arr notas = 3
+
+    method media(own) returns fp {
+        fp soma                     // local, começa em 0.0
+        int i = 0
+        while i < len(notas) with i++ do {
+            soma += notas[i]
+        }
+        -> soma / len(notas)
+    }
+
+    method situacao(own) returns string {
+        fp m = media()
+        if m >= 7.0 {
+            -> "aprovado"
+        } else if m >= 5.0 {
+            -> "recuperação"
+        } else {
+            -> "reprovado"
+        }
+    }
+}
+
+function fatorial(int n) returns int {
+    chamadas++                      // altera a global
+    if n <= 1 {
+        -> 1
+    }
+    -> n * fatorial(n - 1)
+}
+
+function main() returns nil {
+    Aluno a
+    out "Nome: "
+    a.nome = enter()
+
+    int i = 0
+    while i < MAX with i++ do {
+        out "Nota @{i + 1}: "
+        a.notas[i] = enter()
+    }
+
+    outline "@a.nome: média @a.media(), @a.situacao()"
+
+    int f = fatorial 5              // chamada sem parênteses
+    outline "5! = @f em @chamadas chamadas"
+    outline "2^10 = @{2 ^ 10}, -2^2 = @{-2 ^ 2}"   // 1024 e -4
+    bool par = f % 2 == 0 && !(f < 0)
+    outline par ? "par" : "ímpar"
+}

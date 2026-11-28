@@ -1,0 +1,33 @@
+// uso antes da declaração (duas passagens) e recursão mútua
+function main() returns int {
+    outline fib(20)
+    outline par(10) ? "par" : "ímpar"
+    Arvore a
+    a.valor = 3
+    outline a.dobro()
+    -> 3
+}
+
+function fib(int n) returns int {
+    if n < 2 {
+        -> n
+    }
+    -> fib(n - 1) + fib(n - 2)
+}
+
+function par(int n) returns bool {
+    if n == 0 { -> true }
+    -> impar(n - 1)
+}
+
+function impar(int n) returns bool {
+    if n == 0 { -> false }
+    -> par(n - 1)
+}
+
+type Arvore {
+    int valor
+    method dobro(own) returns int {
+        -> valor * 2
+    }
+}

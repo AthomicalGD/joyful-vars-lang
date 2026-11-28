@@ -1,0 +1,20 @@
+fp pi = 3.14
+
+type Circulo {
+    fp raio, fp centro
+
+    method area(own) returns fp {
+        -> pi * raio^2
+    }
+}
+
+function main() returns nil {
+    out("Escreva o raio: ")
+    fp x = enter()
+    out("Escreva o centro do circulo")
+    fp c = enter()
+    Circulo y
+    y.raio = x
+    y.centro = c
+    out("Area = @y.area()")
+}
