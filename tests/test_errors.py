@@ -14,6 +14,8 @@ def main(body):
     return "function main() returns nil {\n" + body + "\n}\n"
 
 
+F = "function f(int n) returns int {\n -> n\n}\n"   # ocupa as linhas 1-3
+
 CASES = [
     # (id, fonte, trecho esperado na mensagem, linha esperada ou None)
     ("sem_main", "function f() returns nil {\n}\n", "não tem 'function main", None),
@@ -68,6 +70,10 @@ CASES = [
     ("expr_nao_sentenca", main("int a = 1\na + 1"), "não é uma sentença", 3),
     ("chamada_aninhada_sem_parenteses", "function f(int n) returns int {\n -> n\n}\n" + main("int x = f(f 1)"),
      "erro sintático", 5),
+    ("sem_parenteses_em_expr", F + main("int a = 2\nint b = a * f a - 1"), "use f(...)", 6),
+    ("sem_parenteses_em_condicao", F + main("if f 1 > 0 {\n}"), "use f(...)", 5),
+    ("sem_parenteses_nativa", main("int x = 1 + len \"ab\""), "use len(...)", 2),
+    ("sem_parenteses_interpolacao", F + main('out "@{f 1}"'), "use f(...)", 5),
     ("arr_fixed", main("fixed int arr v = 2"), "não podem ser fixed", 2),
     ("indice_fp", main("int arr v = 2\nv[1.5] = 1"), "esperado int, encontrado fp", 3),
     ("out_de_vetor", main("int arr v = 2\nout v"), "não aceita int arr", 3),
