@@ -769,7 +769,13 @@ class Analyzer(LangVisitor):
             if p[0] == "lit":
                 parts.append(p[1])
                 continue
-            sub = self.reparse(p[1], tok, p[2])
+            src, off = p[1], p[2]
+            if (tok.text[off - 1] == "@" and src.isidentifier() and self.lookup_var(src) is None
+                    and self.is_callable_name(src)):
+                return self.err((tok.line, tok.column + off - 1),
+                                f"'@{src}' é função e a interpolação termina no espaço; "
+                                f"use '@{src}(...)' ou '@{{{src}(...)}}'")
+            sub = self.reparse(src, tok, off)
             if sub is None:
                 return ERR
             t = self.visit(sub)

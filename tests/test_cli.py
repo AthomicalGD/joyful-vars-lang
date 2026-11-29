@@ -3,6 +3,8 @@ import os
 import subprocess
 import sys
 
+import pytest
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JVC = os.path.join(ROOT, "jvc.py")
 EXE = "programa.exe" if os.name == "nt" else "programa"
@@ -55,6 +57,19 @@ def test_erro_semantico(tmp_path):
     lines = out.strip().splitlines()
     assert [l.split(",")[0] for l in lines] == [
         "erro semântico na linha 5", "erro semântico na linha 8", "erro semântico na linha 9"]
+
+
+@pytest.mark.parametrize("arquivo,inicio,trecho", [
+    ("laco_for.jvl", "erro sintático na linha 2,", "token inesperado"),
+    ("conversao_implicita.jvl", "erro semântico na linha 3,", "esperado int, encontrado fp"),
+    ("chamada_sem_parenteses.jvl", "erro sintático na linha 5,", "use fatorial(...)"),
+])
+def test_habitos_de_outras_linguagens(tmp_path, arquivo, inicio, trecho):
+    code, out, _ = jvc(example("erros", arquivo), tmp_path)
+    assert code == 1
+    first = out.strip().splitlines()[0]
+    assert first.startswith(inicio) and trecho in first, out
+    assert not (tmp_path / EXE).exists()
 
 
 def test_arquivo_como_argumento(tmp_path):

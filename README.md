@@ -228,6 +228,20 @@ erro semântico na linha 8, coluna 5: 'MAX' é constante (fixed) e não pode ser
 erro semântico na linha 9, coluna 16: 'total' não declarado
 ```
 
+**Hábitos de outras linguagens.** Três exemplos de código comum em outras
+linguagens que aqui não compila. A última coluna indica a forma correta.
+
+| Arquivo | Origem do hábito | Erro |
+|---|---|---|
+| [laco_for.jvl](examples/erros/laco_for.jvl) | `for (int i = 0; i < 3; i++)` de C/Java | sintático na linha 2: a linguagem não tem `for`; use `while i < 3 with i++ do { ... }` |
+| [conversao_implicita.jvl](examples/erros/conversao_implicita.jvl) | `int metade = total / 2.0`, que em C trunca o valor | semântico na linha 3: `esperado int, encontrado fp` (fp nunca vira int implicitamente) |
+| [chamada_sem_parenteses.jvl](examples/erros/chamada_sem_parenteses.jvl) | `n * fatorial n - 1` de Ruby/Haskell | sintático na linha 5: `chamada sem parênteses dentro de expressão: use fatorial(...)` |
+
+```
+$ python jvc.py < examples/erros/conversao_implicita.jvl
+erro semântico na linha 3, coluna 18: inicialização de 'metade': esperado int, encontrado fp
+```
+
 ### Erros em tempo de execução
 
 Índice fora do vetor, divisão por zero e falha na conversão de `enter()` são

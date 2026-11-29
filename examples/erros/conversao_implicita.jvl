@@ -1,0 +1,5 @@
+function main() returns nil {
+    int total = 7
+    int metade = total / 2.0
+    outline metade
+}

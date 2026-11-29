@@ -74,6 +74,7 @@ CASES = [
     ("sem_parenteses_em_condicao", F + main("if f 1 > 0 {\n}"), "use f(...)", 5),
     ("sem_parenteses_nativa", main("int x = 1 + len \"ab\""), "use len(...)", 2),
     ("sem_parenteses_interpolacao", F + main('out "@{f 1}"'), "use f(...)", 5),
+    ("interpolacao_curta_sem_parenteses", F + main('out "x @f 1"'), "use '@f(...)'", 5),
     ("arr_fixed", main("fixed int arr v = 2"), "não podem ser fixed", 2),
     ("indice_fp", main("int arr v = 2\nv[1.5] = 1"), "esperado int, encontrado fp", 3),
     ("out_de_vetor", main("int arr v = 2\nout v"), "não aceita int arr", 3),
