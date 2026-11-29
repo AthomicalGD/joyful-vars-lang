@@ -26,36 +26,217 @@ function main() returns nil {
 }
 ```
 
-## Requisitos
+## Instalação dos pré-requisitos
 
-- Python 3.11 ou superior.
-- Um compilador C (`gcc` ou `clang`) no `PATH`, usado para ligar o programa ao
-  runtime. O llvmlite gera o arquivo objeto, então o `clang` **não** é obrigatório.
-  No Windows serve o gcc do MSYS2/MinGW.
-- Java 11 ou superior, só para **regenerar** o parser. O parser gerado já está em
-  `compiler/generated/`.
+O compilador precisa de três coisas:
+
+| Pré-requisito | Para quê |
+| --- | --- |
+| Python 3.11 ou superior | roda o compilador |
+| Bibliotecas Python (`requirements.txt`) | `antlr4-python3-runtime` (parser), `llvmlite` (LLVM IR e código de máquina), `pytest` (testes) |
+| Compilador C (`gcc` ou `clang`) | liga o código gerado ao runtime (`runtime/runtime.c`) e produz o executável |
+
+O llvmlite já traz o LLVM, então não é preciso instalar o LLVM nem o clang.
+
+### 1. Compilador C
+
+- **Windows:** instale o [MSYS2](https://www.msys2.org/) e, no terminal "MSYS2 UCRT64",
+  rode `pacman -S mingw-w64-ucrt-x86_64-gcc`. Depois adicione
+  `C:\msys64\ucrt64\bin` ao `PATH`.
+- **Linux (Debian/Ubuntu):** `sudo apt install gcc`
+- **macOS:** `xcode-select --install` (instala o clang)
+
+Confira com `gcc --version` (ou `clang --version`). Para usar outro compilador C,
+defina a variável `CC`.
+
+### 2. Bibliotecas Python
+
+Na pasta do repositório:
 
 ```sh
 python -m venv .venv
-.venv/Scripts/activate        # Windows (no Linux/macOS: source .venv/bin/activate)
+# Windows (PowerShell):  .venv\Scripts\Activate.ps1
+# Windows (Git Bash):    source .venv/Scripts/activate
+# Linux/macOS:           source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-## Uso
+### 3. (Opcional) Java 11+ para regenerar o parser
+
+O parser gerado pelo ANTLR já está em `compiler/generated/`. O Java só é necessário
+se você alterar `grammar/Lang.g4` (veja [Regenerar o parser](#regenerar-o-parser)).
+
+## Execução
+
+Os programas da linguagem usam a extensão **`.jvl`**. O compilador lê o
+código-fonte da **entrada padrão**:
 
 ```sh
-python jvc.py examples/aluno.jv              # gera examples/aluno(.exe)
-python jvc.py examples/aluno.jv --run        # compila e executa
-python jvc.py examples/aluno.jv -o aluno     # escolhe o nome do executável
-python jvc.py examples/aluno.jv --emit-llvm  # grava examples/aluno.ll
-python jvc.py examples/aluno.jv -O0          # sem otimização (padrão: -O2)
+python jvc.py < programa.jvl
 ```
 
-Os erros saem no formato `arquivo:linha:coluna: erro: mensagem`. Todos os erros de
-uma fase são listados de uma vez.
+O `<` funciona no Git Bash, no Linux/macOS e no `cmd.exe`. O **PowerShell** não
+tem `<`; nele, use um pipe (a primeira linha faz o pipe enviar UTF-8, para manter
+os acentos):
 
-Erros em tempo de execução (índice fora do vetor, divisão por zero, falha na
-conversão de `enter()`) mostram a linha do programa e encerram com código 1.
+```powershell
+$OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+Get-Content -Raw -Encoding UTF8 programa.jvl | python jvc.py
+```
+
+- **Com erro de compilação:** imprime na **saída padrão** cada erro léxico,
+  sintático ou semântico, com a linha e a coluna onde ocorreu, e termina com
+  código 1. Nenhum executável é gerado.
+- **Sem erro:** gera o **executável** a partir da linguagem intermediária (LLVM IR),
+  imprime o **LLVM IR** na saída padrão e termina com código 0. O executável se
+  chama `programa.exe` no Windows e `programa` nos demais sistemas. A linha
+  `executável gerado: ...` sai na saída de erro, para não se misturar com o IR.
+
+O formato das mensagens de erro é:
+
+```
+erro <léxico|sintático|semântico> na linha L, coluna C: mensagem
+```
+
+Opções:
+
+| Opção | Efeito |
+| --- | --- |
+| `-o nome` | nome do executável gerado |
+| `-O0` … `-O3` | nível de otimização do LLVM (padrão `-O2`; use `-O0` para ver o IR sem otimização) |
+| `--ll arquivo.ll` | também grava o LLVM IR em um arquivo |
+| `--no-ir` | não imprime o IR |
+| `--run` | executa o programa logo depois de compilar |
+| `arquivo.jvl` | lê o código de um arquivo em vez da entrada padrão (o executável recebe o nome do arquivo) |
+
+### Exemplo de sucesso
+
+[examples/soma.jvl](examples/soma.jvl):
+
+```
+// soma dois números lidos do teclado
+function main() returns nil {
+    out "Primeiro número: "
+    int a = enter()
+    out "Segundo número: "
+    int b = enter()
+    outline "Soma = @{a + b}"
+}
+```
+
+```
+$ python jvc.py < examples/soma.jvl
+; ModuleID = '<string>'
+source_filename = "<string>"
+target datalayout = "e-m:w-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+target triple = "x86_64-w64-windows-gnu"
+
+@.str.0 = private unnamed_addr constant [19 x i8] c"Primeiro n\C3\BAmero: \00"
+@.str.1 = private unnamed_addr constant [18 x i8] c"Segundo n\C3\BAmero: \00"
+@.str.2 = private unnamed_addr constant [8 x i8] c"Soma = \00"
+
+declare void @rt_out_str(ptr) local_unnamed_addr
+...
+define noundef i32 @main() local_unnamed_addr {
+entry:
+  tail call void @rt_init()
+  tail call void @rt_out_str(ptr nonnull @.str.0)
+  %.3.i = tail call ptr @rt_read_line()
+  %.4.i = tail call i32 @rt_str_to_int(ptr %.3.i, i32 4)
+  tail call void @rt_out_str(ptr nonnull @.str.1)
+  %.7.i = tail call ptr @rt_read_line()
+  %.8.i = tail call i32 @rt_str_to_int(ptr %.7.i, i32 6)
+  %.12.i = add i32 %.8.i, %.4.i
+  %.13.i = tail call ptr @rt_int_to_str(i32 %.12.i)
+  %.14.i = tail call ptr @rt_concat(ptr nonnull @.str.2, ptr %.13.i)
+  tail call void @rt_out_str(ptr %.14.i)
+  tail call void @rt_out_nl()
+  tail call void @rt_exit()
+  ret i32 0
+}
+...
+executável gerado: programa.exe
+
+$ ./programa.exe            # Linux/macOS: ./programa
+Primeiro número: 2
+Segundo número: 3
+Soma = 5
+```
+
+Os exemplos maiores da especificação também compilam assim:
+
+```sh
+python jvc.py < examples/circulo.jvl -o circulo
+python jvc.py < examples/aluno.jvl -o aluno
+```
+
+### Exemplos com erro
+
+**Erro léxico.** [examples/erros/lexico.jvl](examples/erros/lexico.jvl) usa um
+caractere que não existe na linguagem:
+
+```
+function main() returns nil {
+    int x = 10
+    int y = x # 2
+    outline y
+}
+```
+
+```
+$ python jvc.py < examples/erros/lexico.jvl
+erro léxico na linha 3, coluna 15: caractere inválido '#'
+```
+
+**Erro sintático.** [examples/erros/sintatico.jvl](examples/erros/sintatico.jvl)
+tem um parêntese que não fecha:
+
+```
+function main() returns nil {
+    int x = 10
+    if (x > 5 {
+        outline "maior"
+    }
+}
+```
+
+```
+$ python jvc.py < examples/erros/sintatico.jvl
+erro sintático na linha 3, coluna 15: token inesperado '{'
+```
+
+**Erros semânticos.** [examples/erros/semantico.jvl](examples/erros/semantico.jvl)
+traz três erros, e todos são listados de uma vez:
+
+```
+fixed int MAX = 3
+
+function main() returns nil {
+    int x = 1
+    if x {
+        outline "x"
+    }
+    MAX = 4
+    string s = total + 1
+}
+```
+
+```
+$ python jvc.py < examples/erros/semantico.jvl
+erro semântico na linha 5, coluna 8: condição do if deve ser bool, encontrado int
+erro semântico na linha 8, coluna 5: 'MAX' é constante (fixed) e não pode ser alterada
+erro semântico na linha 9, coluna 16: 'total' não declarado
+```
+
+### Erros em tempo de execução
+
+Índice fora do vetor, divisão por zero e falha na conversão de `enter()` são
+verificados durante a execução do programa gerado. A mensagem mostra a linha do
+programa e o programa termina com código 1:
+
+```
+erro em tempo de execucao (linha 4): indice 3 fora do vetor de tamanho 3
+```
 
 ## Testes
 
@@ -63,12 +244,14 @@ conversão de `enter()`) mostram a linha do programa e encerram com código 1.
 python -m pytest tests -q
 ```
 
-- `tests/programs/*.jv`: programas que são compilados com `-O0` e `-O2`,
-  executados e comparados com o `.out`. O `.in` opcional é a entrada padrão e o
-  `.code` opcional é o código de saída esperado.
+- `tests/programs/*.jvl`: programas compilados com `-O0` e `-O2`, executados e
+  comparados com o `.out`. O `.in` opcional é a entrada padrão e o `.code` opcional
+  é o código de saída esperado.
 - `tests/test_errors.py`: erros léxicos, sintáticos e semânticos, com a linha
   esperada de cada um.
-- Os dois exemplos da especificação ficam em `examples/` e também são testados.
+- `tests/test_cli.py`: a linha de comando (entrada padrão, IR na saída, executável
+  gerado, mensagens de erro).
+- Os exemplos de `examples/` também são testados.
 
 ## Estrutura
 

@@ -40,7 +40,7 @@ CASES = [
     ("break_fora", main("break"), "'break' fora de laço", 2),
     ("continue_fora", main("continue"), "'continue' fora de laço", 2),
     ("vetor_atrib", main("int arr a = 2\nint arr b = 2\na = b"), "entre vetores", 4),
-    ("var_como_funcao", main("int x = 1\nx 5"), "erro de sintaxe", 3),
+    ("var_como_funcao", main("int x = 1\nx 5"), "erro sintático", 3),
     ("aridade", "function f(int a, int b) returns int {\n -> a\n}\n" + main("int x = f(1)"),
      "espera 2 argumento(s)", 5),
     ("f_mais_1_e_chamada", "function f() returns int {\n -> 1\n}\n" + main("int x = f + 1"),
@@ -52,8 +52,8 @@ CASES = [
     ("redeclara_nativa", "function out(int x) returns nil {\n}\n" + main(""), "função nativa", 1),
     ("global_nao_constante", "int g = enter()\n" + main(""), "deve ser constante", 1),
     ("global_usa_variavel", "int a = 1\nint b = a + 1\n" + main(""), "deve ser constante", 2),
-    ("atribuicao_em_cadeia", main("int a\nint b\na = b = 0"), "erro de sintaxe", 4),
-    ("atribuicao_em_condicao", main("int x\nif x = 1 {\n}"), "erro de sintaxe", 3),
+    ("atribuicao_em_cadeia", main("int a\nint b\na = b = 0"), "erro sintático", 4),
+    ("atribuicao_em_condicao", main("int x\nif x = 1 {\n}"), "erro sintático", 3),
     ("mod_fp", main("fp x = 5.0 % 2"), "'%' exige int", 2),
     ("fp_para_int", main("int x = 2.5"), "esperado int, encontrado fp", 2),
     ("int_mais_bool", main("int x = 1 + true"), "exige números", 2),
@@ -62,12 +62,12 @@ CASES = [
     ("usa_nil_como_valor", "function f() returns nil {\n}\n" + main("int x = f()"), "não devolve valor", 4),
     ("metodo_sem_own_atributo", "type T {\n int a\n method m() returns int {\n  -> a\n }\n}\n" + main(""),
      "'a' não declarado", 4),
-    ("type_desconhecido", main("Foo x"), "erro de sintaxe", 2),
+    ("type_desconhecido", main("Foo x"), "erro sintático", 2),
     ("membro_inexistente", "type T {\n int a\n}\n" + main("T t\nt.b = 1"), "não tem atributo 'b'", 6),
     ("metodo_inexistente", "type T {\n int a\n}\n" + main("T t\nt.m()"), "não tem membro 'm'", 6),
     ("expr_nao_sentenca", main("int a = 1\na + 1"), "não é uma sentença", 3),
     ("chamada_aninhada_sem_parenteses", "function f(int n) returns int {\n -> n\n}\n" + main("int x = f(f 1)"),
-     "erro de sintaxe", 5),
+     "erro sintático", 5),
     ("arr_fixed", main("fixed int arr v = 2"), "não podem ser fixed", 2),
     ("indice_fp", main("int arr v = 2\nv[1.5] = 1"), "esperado int, encontrado fp", 3),
     ("out_de_vetor", main("int arr v = 2\nout v"), "não aceita int arr", 3),
@@ -85,11 +85,11 @@ CASES = [
 def test_compile_error(case):
     _, src, expected, line = case
     if expected is None:
-        compile_to_ir(src, "t.jv")
+        compile_to_ir(src, "t.jvl")
         return
     with pytest.raises(CompileError) as exc:
-        compile_to_ir(src, "t.jv")
+        compile_to_ir(src, "t.jvl")
     text = "\n".join(exc.value.messages)
     assert expected in text, text
     if line is not None:
-        assert any(m.startswith(f"t.jv:{line}:") and expected in m for m in exc.value.messages), text
+        assert any(f"na linha {line}," in m and expected in m for m in exc.value.messages), text

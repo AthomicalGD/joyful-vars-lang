@@ -1,0 +1,8 @@
+// soma dois números lidos do teclado
+function main() returns nil {
+    out "Primeiro número: "
+    int a = enter()
+    out "Segundo número: "
+    int b = enter()
+    outline "Soma = @{a + b}"
+}

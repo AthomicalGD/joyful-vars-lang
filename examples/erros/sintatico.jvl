@@ -1,0 +1,6 @@
+function main() returns nil {
+    int x = 10
+    if (x > 5 {
+        outline "maior"
+    }
+}

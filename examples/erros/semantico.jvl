@@ -1,0 +1,10 @@
+fixed int MAX = 3
+
+function main() returns nil {
+    int x = 1
+    if x {
+        outline "x"
+    }
+    MAX = 4
+    string s = total + 1
+}

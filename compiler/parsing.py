@@ -2,7 +2,7 @@
 from antlr4 import CommonTokenStream, InputStream, Token
 from antlr4.error.ErrorListener import ErrorListener
 
-from .errors import CompileError
+from .errors import LEXICO, SINTATICO, CompileError
 from .generated.LangLexer import LangLexer
 from .generated.LangParser import LangParser
 from .lexer import JoyLexer
@@ -25,11 +25,11 @@ class _Listener(ErrorListener):
     def syntaxError(self, recognizer, offendingSymbol, line, column, msg, e):
         if isinstance(recognizer, LangLexer):
             text = msg.split("'")[1] if "'" in msg else msg
-            self.diag.error((line, column), f"caractere inválido {text!r}")
+            self.diag.error((line, column), f"caractere inválido {text!r}", LEXICO)
             return
         if offendingSymbol is not None and offendingSymbol.type == LangLexer.ERROR_CHAR:
             return  # já relatado como erro léxico
-        self.diag.error((line, column), f"erro de sintaxe perto de {_describe(offendingSymbol)}")
+        self.diag.error((line, column), f"token inesperado {_describe(offendingSymbol)}", SINTATICO)
 
 
 class JoyParser(LangParser):
@@ -54,6 +54,17 @@ def _make(text, diag, line=1, column=0):
     return lexer, tokens, listener
 
 
+def _lexical_errors(tokens, diag):
+    for tok in tokens.tokens:
+        if tok.type == LangLexer.ERROR_CHAR:
+            if tok.text == '"':
+                diag.error(tok, "string não terminada (falta '\"' antes do fim da linha)", LEXICO)
+            elif tok.text == "'":
+                diag.error(tok, "literal chr inválido ou não terminado", LEXICO)
+            else:
+                diag.error(tok, f"caractere inválido {tok.text!r}", LEXICO)
+
+
 def collect_type_names(text):
     """Pré-varredura: todo 'type X' do arquivo (os types podem vir depois do uso)."""
     lexer = LangLexer(InputStream(text))
@@ -76,9 +87,7 @@ def parse_program(text, diag):
     parser.removeErrorListeners()
     parser.addErrorListener(listener)
     tree = parser.program()
-    for tok in tokens.tokens:
-        if tok.type == LangLexer.ERROR_CHAR:
-            diag.error(tok, f"caractere inválido {tok.text!r}")
+    _lexical_errors(tokens, diag)
     diag.check()
     return tree, type_names
 
@@ -91,9 +100,7 @@ def parse_expr(text, diag, type_names, line, column):
     parser.removeErrorListeners()
     parser.addErrorListener(listener)
     tree = parser.exprOnly()
-    for tok in tokens.tokens:
-        if tok.type == LangLexer.ERROR_CHAR:
-            diag.error(tok, f"caractere inválido {tok.text!r}")
+    _lexical_errors(tokens, diag)
     if len(diag.errors) > n_before:
         return None
     return tree.expr()

@@ -1,4 +1,4 @@
-"""Compila e executa cada tests/programs/*.jv e compara com o .out esperado.
+"""Compila e executa cada tests/programs/*.jvl e compara com o .out esperado.
 
 Arquivos opcionais ao lado do programa:
   nome.in    entrada padrão
@@ -16,7 +16,7 @@ sys.path.insert(0, ROOT)
 
 from compiler.driver import build  # noqa: E402
 
-PROGRAMS = sorted(glob.glob(os.path.join(ROOT, "tests", "programs", "*.jv")))
+PROGRAMS = sorted(glob.glob(os.path.join(ROOT, "tests", "programs", "*.jvl")))
 EXAMPLES = os.path.join(ROOT, "examples")
 
 
@@ -43,13 +43,13 @@ def test_program(src, opt, tmp_path):
 
 
 def test_exemplo_circulo(tmp_path):
-    code, out, _ = run(os.path.join(EXAMPLES, "circulo.jv"), tmp_path, "2\n5\n")
+    code, out, _ = run(os.path.join(EXAMPLES, "circulo.jvl"), tmp_path, "2\n5\n")
     assert code == 0
     assert out == "Escreva o raio: Escreva o centro do circuloArea = 12.56"
 
 
 def test_exemplo_aluno(tmp_path):
-    code, out, _ = run(os.path.join(EXAMPLES, "aluno.jv"), tmp_path, "Ana\n8\n6.5\n7\n")
+    code, out, _ = run(os.path.join(EXAMPLES, "aluno.jvl"), tmp_path, "Ana\n8\n6.5\n7\n")
     assert code == 0
     assert out == (
         "Nome: Nota 1: Nota 2: Nota 3: Ana: média 7.166666666666667, aprovado\n"
@@ -74,7 +74,7 @@ RUNTIME_ERRORS = {
 @pytest.mark.parametrize("name", sorted(RUNTIME_ERRORS))
 def test_runtime_error(name, tmp_path):
     src_text, where, what = RUNTIME_ERRORS[name]
-    src = tmp_path / f"{name}.jv"
+    src = tmp_path / f"{name}.jvl"
     src.write_text(src_text, encoding="utf-8")
     code, _, err = run(str(src), tmp_path, "abc\n")
     assert code == 1

@@ -17,6 +17,7 @@ indexados por ctx) para o gerador de código:
   ann.loop[ctx]     informações de laço
 """
 from . import types as T
+from .errors import LEXICO
 from .consteval import ConstEvaluator, NotConst, convert
 from .generated.LangParser import LangParser as P
 from .generated.LangVisitor import LangVisitor
@@ -65,8 +66,11 @@ class Analyzer(LangVisitor):
         self._member = {}
 
     # ================================================================ util
-    def err(self, where, msg):
-        self.diag.error(where, msg)
+    def err(self, where, msg, kind=None):
+        if kind is None:
+            self.diag.error(where, msg)
+        else:
+            self.diag.error(where, msg, kind)
         return ERR
 
     def reparse(self, text, tok, column_offset=0):
@@ -735,7 +739,7 @@ class Analyzer(LangVisitor):
 
     def visitIntLit(self, ctx):
         if int(ctx.getText()) > 2**31 - 1:
-            return self.err(ctx, f"literal inteiro {ctx.getText()} fora do intervalo de int")
+            return self.err(ctx, f"literal inteiro {ctx.getText()} fora do intervalo de int", LEXICO)
         return T.INT
 
     def visitFpLit(self, ctx):
@@ -748,9 +752,9 @@ class Analyzer(LangVisitor):
         try:
             c = decode_char(ctx.getText())
         except LiteralError as e:
-            return self.err(ctx, e.msg)
+            return self.err(ctx, e.msg, LEXICO)
         if ord(c) > 127:
-            return self.err(ctx, "chr aceita só caracteres ASCII (8 bits)")
+            return self.err(ctx, "chr aceita só caracteres ASCII (8 bits)", LEXICO)
         self.ann.char[ctx] = c
         return T.CHR
 
@@ -759,7 +763,7 @@ class Analyzer(LangVisitor):
         try:
             raw = split_string(tok.text)
         except LiteralError as e:
-            return self.err((tok.line, tok.column + e.offset), e.msg)
+            return self.err((tok.line, tok.column + e.offset), e.msg, LEXICO)
         parts = []
         for p in raw:
             if p[0] == "lit":

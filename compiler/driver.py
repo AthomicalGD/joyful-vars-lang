@@ -19,7 +19,7 @@ RUNTIME_C = os.path.join(ROOT, "runtime", "runtime.c")
 sys.setrecursionlimit(10000)
 
 
-def compile_to_ir(text, filename="<entrada>"):
+def compile_to_ir(text, filename=None):
     """Fonte -> llvmlite.ir.Module. Levanta CompileError com as mensagens."""
     diag = Diagnostics(filename)
     tree, type_names = parse_program(text, diag)
@@ -31,7 +31,7 @@ def compile_to_ir(text, filename="<entrada>"):
     diag.check()
     ann = Analyzer(diag, symtab, type_names).run(tree)
     diag.check()
-    return CodeGen(symtab, ann, os.path.basename(filename)).generate(tree)
+    return CodeGen(symtab, ann, os.path.basename(filename or "stdin")).generate(tree)
 
 
 # ---------------------------------------------------------------- ferramentas externas
@@ -88,29 +88,34 @@ def runtime_object(cc):
     return obj
 
 
-def build(src_path, out_path=None, opt=2, emit_llvm=False, cc=None):
-    """Compila `src_path`. Com emit_llvm, grava só o .ll; senão gera o executável."""
-    with open(src_path, encoding="utf-8") as f:
-        text = f.read()
-    module = compile_to_ir(text, src_path)
-    base = os.path.splitext(src_path)[0]
-    cc = cc or (None if emit_llvm else find_cc())
-    triple = target_triple(cc) if cc else llvm.get_default_triple()
-    mod, tm = optimize(str(module), triple, opt)
+def exe_name(base):
+    return base + (".exe" if os.name == "nt" else "")
 
-    if emit_llvm:
-        out_path = out_path or base + ".ll"
-        with open(out_path, "w", encoding="utf-8") as f:
-            f.write(str(mod))
-        return out_path
 
-    exe = out_path or (base + (".exe" if os.name == "nt" else ""))
+def build_source(text, filename=None, exe_path="programa", opt=2, cc=None):
+    """Compila o código-fonte `text` e gera o executável `exe_path`.
+
+    Devolve (caminho do executável, texto do LLVM IR usado para gerá-lo).
+    Levanta CompileError com as mensagens de erro.
+    """
+    module = compile_to_ir(text, filename)
+    cc = cc or find_cc()
+    mod, tm = optimize(str(module), target_triple(cc), opt)
+    ir_text = str(mod)
     with tempfile.TemporaryDirectory() as tmp:
         obj = os.path.join(tmp, "prog.o")
         with open(obj, "wb") as f:
             f.write(tm.emit_object(mod))
-        cmd = [cc, obj, runtime_object(cc), "-o", exe, "-lm"]
+        cmd = [cc, obj, runtime_object(cc), "-o", exe_path, "-lm"]
         r = subprocess.run(cmd, capture_output=True, text=True)
         if r.returncode != 0:
-            raise CompileError([f"falha na ligação ({' '.join(cmd)}):\n{r.stderr}"])
-    return exe
+            raise CompileError([f"falha na ligação ({' '.join(cmd)}):" + chr(10) + r.stderr])
+    return exe_path, ir_text
+
+
+def build(src_path, out_path=None, opt=2, cc=None):
+    """Compila o arquivo `src_path`; devolve o caminho do executável."""
+    with open(src_path, encoding="utf-8-sig") as f:
+        text = f.read()
+    exe = out_path or exe_name(os.path.splitext(src_path)[0])
+    return build_source(text, src_path, exe, opt, cc)[0]
