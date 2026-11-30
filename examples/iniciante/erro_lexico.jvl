@@ -1,0 +1,5 @@
+function main() returns nil {
+    string nome = "Ana
+    int idade = 20
+    outline nome
+}

@@ -43,7 +43,9 @@ O llvmlite já traz o LLVM, então não é preciso instalar o LLVM nem o clang.
 - **Windows:** instale o [MSYS2](https://www.msys2.org/) e, no terminal "MSYS2 UCRT64",
   rode `pacman -S mingw-w64-ucrt-x86_64-gcc`. Depois adicione
   `C:\msys64\ucrt64\bin` ao `PATH`.
-- **Linux (Debian/Ubuntu):** `sudo apt install gcc`
+- **Linux (Debian/Ubuntu):** `sudo apt install gcc python3-venv`. No Linux o
+  Python costuma se chamar `python3` (fora do ambiente virtual) e o executável
+  gerado roda com `./programa`.
 - **macOS:** `xcode-select --install` (instala o clang)
 
 Confira com `gcc --version` (ou `clang --version`). Para usar outro compilador C,
@@ -111,6 +113,9 @@ Opções:
 
 ### Exemplo de sucesso
 
+Uma colinha com todos os comandos da apresentação, para Linux e Windows, está em
+[APRESENTACAO.md](APRESENTACAO.md).
+
 [examples/soma.jvl](examples/soma.jvl):
 
 ```
@@ -168,6 +173,32 @@ Os exemplos maiores da especificação também compilam assim:
 ```sh
 python jvc.py < examples/circulo.jvl -o circulo
 python jvc.py < examples/aluno.jvl -o aluno
+```
+
+### Exemplos por nível (acerto e erro)
+
+Cada pasta tem um programa correto (`acerto.jvl`, com a entrada `acerto.in` e a
+saída esperada `acerto.out`) e programas com erro de compilação:
+
+| Nível | Conteúdo | Arquivos com erro |
+| --- | --- | --- |
+| [iniciante](examples/iniciante) | declaração, entrada, operações e saída com todos os operadores, tipos básicos (`int fp string bool chr`) e derivados (`arr`, `type`) | `erro_lexico` (string não terminada), `erro_sintatico` (vetor com literal `[...]`), `erro_semantico` (9 erros de tipo, constante, atributo e vetor) |
+| [intermediario](examples/intermediario) | atribuições (simples, compostas, `++`/`--`), `if`/`else if`/`else`, `while` com e sem `with`, `break`, `continue` | `erro_sintatico` (falta `do`), `erro_semantico` (condição não `bool`, comparação inválida, constante no `with`, `break` fora de laço) |
+| [avancado](examples/avancado) | funções com tipos básicos, vetor por referência, objeto por valor, métodos, recursão, globais, constantes e escopo de bloco | `erro_sintatico` (função aninhada), `erro_semantico` (local fora do bloco, caminho sem `->`, aridade, tipo de retorno e de argumento, função não declarada) |
+
+```sh
+python jvc.py examples/iniciante/acerto.jvl --no-ir -o iniciante
+./iniciante < examples/iniciante/acerto.in        # Windows (cmd): iniciante.exe < examples\iniciante\acerto.in
+python jvc.py < examples/avancado/erro_semantico.jvl
+```
+
+```
+erro semântico na linha 15, coluna 8: 'parcial' não declarado
+erro semântico na linha 22, coluna 1: 'sinal' deve terminar em '-> valor' em todos os caminhos
+erro semântico na linha 26, coluna 13: 'Ponto.soma' espera 0 argumento(s), recebeu 1
+erro semântico na linha 27, coluna 16: inicialização de 'r': esperado string, encontrado int
+erro semântico na linha 28, coluna 18: argumento 'v': esperado int arr, encontrado Ponto
+erro semântico na linha 29, coluna 17: função 'fatorial' não declarada
 ```
 
 ### Exemplos com erro
@@ -265,6 +296,8 @@ python -m pytest tests -q
   esperada de cada um.
 - `tests/test_cli.py`: a linha de comando (entrada padrão, IR na saída, executável
   gerado, mensagens de erro).
+- `tests/test_niveis.py`: os exemplos por nível (acerto com saída esperada e
+  cada erro com tipo e linha).
 - Os exemplos de `examples/` também são testados.
 
 ## Estrutura
@@ -282,6 +315,9 @@ compiler/
   semantic.py            visitor 2: tipos, escopo, constantes, retornos; anota a árvore
   codegen.py             visitor 3: LLVM IR com llvmlite
   driver.py              fases, otimização, objeto e ligação
+examples/                exemplos (soma, circulo, aluno, erros/ e os níveis
+                         iniciante/, intermediario/, avancado/)
+docs/                    especificação em PDF (e o HTML de origem)
 runtime/runtime.c        E/S, strings, conversões e erros de execução
 jvc.py                   linha de comando
 scripts/gen_parser.py    regenera o parser
@@ -355,6 +391,9 @@ inicial:
 - **`substr(s, i, n)`** limita `n` ao fim da string. `i` fora de `0..len(s)` gera
   erro.
 - **`chr`** aceita só caracteres ASCII.
+- **Linux e Windows.** No Linux (e em outros Unix) o objeto é gerado como código
+  independente de posição (`reloc=pic`), porque o `gcc` liga executáveis PIE por
+  padrão. No Windows o modelo de realocação padrão do LLVM é mantido.
 
 ### Limitações conhecidas
 

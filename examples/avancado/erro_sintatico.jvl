@@ -1,0 +1,10 @@
+function externa(int n) returns int {
+    function interna(int m) returns int {
+        -> m * 2
+    }
+    -> interna(n)
+}
+
+function main() returns nil {
+    outline externa(2)
+}

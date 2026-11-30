@@ -62,7 +62,10 @@ def optimize(text_ir, triple, opt):
     mod.triple = triple
     mod.verify()
     target = llvm.Target.from_triple(triple)
-    tm = target.create_target_machine(opt=opt, codemodel="small")
+    # Linux (e outros Unix) ligam executáveis PIE por padrão: o objeto precisa
+    # de código independente de posição. No Windows o modelo padrão continua.
+    reloc = "default" if "windows" in triple else "pic"
+    tm = target.create_target_machine(opt=opt, codemodel="small", reloc=reloc)
     mod.data_layout = str(tm.target_data)
     if opt > 0:
         pto = llvm.create_pipeline_tuning_options(speed_level=opt)

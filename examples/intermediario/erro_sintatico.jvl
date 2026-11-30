@@ -1,0 +1,6 @@
+function main() returns nil {
+    int i = 0
+    while i < 3 with i++ {
+        outline i
+    }
+}

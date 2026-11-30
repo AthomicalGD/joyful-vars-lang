@@ -1,0 +1,30 @@
+int total = 0
+
+type Ponto {
+    int x, int y
+    method soma(own) returns int {
+        -> x + y
+    }
+}
+
+function media(int arr v) returns fp {
+    int i = 0
+    while i < len(v) with i++ do {
+        int parcial = v[i]
+    }
+    -> parcial / len(v)
+}
+
+function sinal(int n) returns int {
+    if n > 0 {
+        -> 1
+    }
+}
+
+function main() returns nil {
+    Ponto p
+    int s = p.soma(10)
+    string r = sinal(5)
+    fp m = media(p)
+    int total = fatorial(3)
+}
