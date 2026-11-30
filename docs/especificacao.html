@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Especificação — Joyful Vars</title>
+<style>
+  @page { size: A4; margin: 22mm 20mm 20mm 20mm; }
+  body { font-family: "Liberation Serif", "Times New Roman", serif; font-size: 11.5pt; line-height: 1.42; color: #111; }
+  h1 { text-align: center; font-size: 17pt; letter-spacing: 1px; margin: 0 0 2pt 0; }
+  .sub { text-align: center; font-size: 11pt; color: #444; margin-bottom: 16pt; }
+  h2 { font-size: 13pt; margin: 18pt 0 6pt 0; page-break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 12pt 0 4pt 0; page-break-after: avoid; }
+  p { margin: 5pt 0; text-align: justify; }
+  ul { margin: 4pt 0 6pt 0; padding-left: 22pt; }
+  li { margin: 2pt 0; }
+  code { font-family: "Liberation Mono", "DejaVu Sans Mono", monospace; font-size: 9.6pt; }
+  pre { font-family: "Liberation Mono", "DejaVu Sans Mono", monospace; font-size: 9.3pt; line-height: 1.3;
+        background: #f4f4f4; border-left: 3px solid #999; padding: 6pt 9pt; margin: 5pt 0 8pt 0;
+        white-space: pre-wrap; }
+  pre.out { background: #fff; border: 1px dashed #aaa; border-left: 3px solid #555; }
+  .label { font-weight: bold; margin: 8pt 0 2pt 0; }
+  table { border-collapse: collapse; width: 100%; margin: 6pt 0 10pt 0; font-size: 10pt; page-break-inside: avoid; }
+  th, td { border: 1px solid #888; padding: 3pt 6pt; text-align: left; vertical-align: top; }
+  th { background: #e8e8e8; }
+  caption { caption-side: top; font-size: 10pt; margin-bottom: 3pt; text-align: center; }
+  .nb { }
+</style>
+</head>
+<body>
+
+<h1>ESPECIFICAÇÃO</h1>
+<div class="sub">Linguagem <b>Joyful Vars</b> (extensão <code>.jvl</code>) — Compiladores, UFPI<br>João Pedro Saleh e Lucas Vilarinho</div>
+
+<p><b>Joyful Vars</b> é uma linguagem imperativa, estaticamente tipada e compilada (para LLVM IR e, em seguida, para executável nativo). Sua sintaxe parte de C, mas dispensa o ponto e vírgula, dispensa parênteses em condições, retorna valores com a seta <code>-&gt;</code>, repete com <code>while … with … do</code> e permite chamar funções sem parênteses, no estilo Ruby. A linguagem é sensível a maiúsculas e minúsculas (<code>soma</code>, <code>Soma</code> e <code>SOMA</code> são identificadores diferentes).</p>
+
+<p>A linguagem suporta declaração e chamada de funções, inclusive recursivas, e tipos definidos pelo usuário (<code>type</code>) com atributos e métodos. A comunicação com o mundo exterior é feita apenas pelas funções nativas de entrada e saída pelo console (<code>enter</code>, <code>out</code> e <code>outline</code>).</p>
+
+<h2>1. Declaração de tipos de variáveis e sentenças de atribuições</h2>
+
+<p><b>Identificadores</b> têm tamanho maior que zero, começam com uma letra ou <code>_</code> e continuam com letras, dígitos ou <code>_</code> (<code>[A-Za-z_][A-Za-z0-9_]*</code>). Não podem coincidir com uma palavra reservada:</p>
+<pre>int  fp  string  bool  chr  arr  fixed  type  method  function  returns  nil
+own  if  else  while  with  do  break  continue  true  false</pre>
+<p>Os nomes das funções nativas (<code>enter</code>, <code>out</code>, <code>len</code> etc.) não são reservados, mas não podem ser redeclarados. Por convenção, nomes de <code>type</code> começam com maiúscula e constantes ficam em caixa alta.</p>
+
+<p><b>Fim de sentença.</b> Cada sentença termina na quebra de linha. O <code>;</code> é opcional e serve só para escrever duas sentenças na mesma linha. Uma expressão continua na linha seguinte quando a linha termina em operador binário, <code>,</code> ou com <code>(</code>/<code>[</code> ainda abertos.</p>
+
+<h3>1.1 Tipos primitivos</h3>
+<ul>
+  <li><b>inteiro (<code>int</code>)</b>: inteiro com sinal de 32 bits (ex.: <code>0</code>, <code>42</code>). Valor padrão: <code>0</code>;</li>
+  <li><b>real (<code>fp</code>)</b>: ponto flutuante de 64 bits; exige dígito antes e depois do ponto (ex.: <code>3.14</code>, <code>1.0e-3</code>). Valor padrão: <code>0.0</code>;</li>
+  <li><b>string (<code>string</code>)</b>: texto de tamanho dinâmico (ex.: <code>"Olá\n"</code>), com escapes <code>\n \t \" \\ \@</code>. Valor padrão: <code>""</code>;</li>
+  <li><b>booleano (<code>bool</code>)</b>: <code>true</code> ou <code>false</code>. Valor padrão: <code>false</code>;</li>
+  <li><b>caractere (<code>chr</code>)</b>: um caractere ASCII de 8 bits entre aspas simples (ex.: <code>'a'</code>, <code>'\n'</code>). Valor padrão: <code>'\0'</code>.</li>
+</ul>
+<p>O tipo é escrito antes do nome, sem palavra-chave de declaração. A inicialização é opcional; sem ela, a variável recebe o valor padrão do tipo.</p>
+
+<p class="label">Sentenças de declaração de primitivo:</p>
+<pre>&lt;tipo&gt; &lt;identificador&gt;
+&lt;tipo&gt; &lt;identificador&gt; = &lt;expressão&gt;
+fixed &lt;tipo&gt; &lt;identificador&gt; = &lt;expressão&gt;        // constante (seção 5.1)</pre>
+<p class="label">Exemplo:</p>
+<pre>int idade = 20
+fp saldo                  // recebe 0.0
+string nome = "Ana"
+bool ativo = true
+chr letra = 'x'</pre>
+
+<p><b>Conversões implícitas.</b> Somente <code>int → fp</code> e <code>chr → int</code> acontecem automaticamente (em expressões, atribuições, argumentos e retornos). Qualquer outra conversão, como <code>fp → int</code>, exige uma função nativa (<code>toint</code>, <code>tofp</code>, <code>tostr</code>, <code>tochr</code>).</p>
+
+<p class="label">Sentenças de atribuição:</p>
+<pre>&lt;alvo&gt; = &lt;expressão&gt;
+&lt;alvo&gt; &lt;op&gt;= &lt;expressão&gt;          // op: + - * / % ^
+&lt;alvo&gt;++
+&lt;alvo&gt;--</pre>
+<p>O alvo é uma variável, um elemento de vetor (<code>v[i]</code>) ou um atributo (<code>p.x</code>), e não pode ser constante. A atribuição é sentença, não expressão: <code>a = b = 0</code> e <code>if x = 1 { }</code> são erros.</p>
+<p class="label">Exemplo:</p>
+<pre>idade = 21
+saldo += 10.5
+idade++
+nome = "Bruno"</pre>
+
+<h3>1.2 Tipos derivados</h3>
+<ul>
+  <li><b>Vetor (<code>arr</code>)</b>: coleção ordenada de valores do mesmo tipo, acessada por índice inteiro a partir de <code>0</code>. O tamanho vem depois do <code>=</code> e deve ser uma expressão <code>int</code> maior que zero (constante, se o vetor for global). Não há inicialização literal: todos os elementos começam com o valor padrão do tipo. Acesso fora dos limites gera erro em tempo de execução. Não há vetor de vetor nem atribuição entre vetores inteiros.</li>
+</ul>
+<p class="label">Sentença de declaração de vetor:</p>
+<pre>&lt;tipo&gt; arr &lt;identificador&gt; = &lt;tamanho&gt;</pre>
+<p class="label">Sentença de atribuição para vetor:</p>
+<pre>&lt;identificador&gt;[&lt;expressão&gt;] = &lt;expressão&gt;</pre>
+<p class="label">Exemplo:</p>
+<pre>int arr notas = 10        // notas[0] .. notas[9], todos 0
+Ponto arr pontos = 3      // vetor de instâncias
+notas[2] = 7
+out len(notas)            // 10</pre>
+
+<ul>
+  <li><b>Classes (<code>type</code>)</b>: agrupam atributos e métodos, declarados em qualquer ordem dentro das chaves. Atributos são <code>tipo nome</code>, separados por vírgula ou por linha, e podem ter valor inicial constante. Métodos usam a palavra <code>method</code>; o parâmetro <code>own</code>, quando presente, é sempre o primeiro, não tem tipo escrito e referencia a instância que chamou o método. Dentro de um método com <code>own</code>, atributos e métodos da instância são acessados pelo nome (<code>x</code>) ou por <code>own.x</code>. Não há construtor: declarar a variável já cria a instância com os valores iniciais.</li>
+</ul>
+<p class="label">Sentença de declaração de classe:</p>
+<pre>type &lt;NomeDoType&gt; {
+    (&lt;tipo&gt; &lt;atributo&gt; [= &lt;constante&gt;] (, &lt;tipo&gt; &lt;atributo&gt;)*)*
+    (method &lt;nome&gt;([own][, &lt;lista_de_parâmetros&gt;]) returns &lt;tipo&gt; {
+        ...
+        -&gt; &lt;expressão&gt;
+    })*
+}</pre>
+<p class="label">Exemplo:</p>
+<pre>type Ponto {
+    int x, int y
+
+    method soma(own) returns int {
+        -&gt; x + y
+    }
+}</pre>
+<p>Instâncias têm semântica de valor, como <code>struct</code> em C: <code>q = p</code> copia todos os atributos. Todos os membros são públicos. Um <code>type</code> pode ter atributos de outro <code>type</code>, mas não de si mesmo (direta ou indiretamente).</p>
+<p class="label">Sentença de declaração e uso de objeto:</p>
+<pre>&lt;NomeDoType&gt; &lt;identificador&gt;
+&lt;identificador&gt;.&lt;atributo&gt;
+&lt;identificador&gt;.&lt;método&gt;(&lt;lista_de_argumentos&gt;)</pre>
+
+<div class="nb">
+<p class="label">Exemplo completo de tipos:</p>
+<pre>int idade = 20
+fp saldo
+string nome = "Ana"
+bool ativo = true
+chr letra = 'x'
+
+type Ponto {
+    int x, int y
+    method soma(own) returns int {
+        -&gt; x + y
+    }
+}
+
+function main() returns nil {
+    int arr notas = 3
+    notas[0] = 7
+    notas[2] = notas[0] * 2
+    outline "@idade @saldo @nome @ativo @letra"
+    outline "@notas[0] @notas[1] @notas[2] (tamanho @{len(notas)})"
+    Ponto p
+    p.x = 1
+    p.y = 2
+    Ponto q = p            // cópia
+    q.x = 10
+    outline "p = (@p.x, @p.y)  soma = @p.soma()"
+    outline "q = (@q.x, @q.y)  soma = @q.soma()"
+}</pre>
+<p>O exemplo acima tem a saída:</p>
+<pre class="out">20 0.0 Ana true x
+7 0 14 (tamanho 3)
+p = (1, 2)  soma = 3
+q = (10, 2)  soma = 12</pre>
+</div>
+
+<h2>2. Operadores</h2>
+<p>A linguagem suporta os operadores aritméticos, relacionais, lógicos, bit a bit e de atribuição abaixo:</p>
+<ul>
+  <li><code>!</code> negação lógica – unário;</li>
+  <li><code>+</code> mais unário, mantém o valor inteiro ou real – unário;</li>
+  <li><code>-</code> menos unário, inverte o sinal do valor inteiro ou real – unário;</li>
+  <li><code>~</code> complemento bit a bit de inteiro – unário;</li>
+  <li><code>^</code> exponenciação (associativa à direita) – binário;</li>
+  <li><code>*</code> multiplicação, <code>/</code> divisão (inteira entre dois <code>int</code>, real caso contrário), <code>%</code> resto de inteiros – binários;</li>
+  <li><code>+</code> soma ou concatenação de strings, <code>-</code> subtração – binários;</li>
+  <li><code>&lt;&lt;</code> e <code>&gt;&gt;</code> deslocamento de bits – binários;</li>
+  <li><code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>==</code>, <code>!=</code> relacionais – binários;</li>
+  <li><code>&amp;</code> E bit a bit, <code>|</code> OU bit a bit – binários (o XOU é a nativa <code>bxor</code>);</li>
+  <li><code>&amp;&amp;</code> E lógico e <code>||</code> OU lógico – binários;</li>
+  <li><code>? :</code> condicional – ternário;</li>
+  <li><code>++</code> e <code>--</code> incremento e decremento pós-fixados – sentença;</li>
+  <li><code>=</code>, <code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>%=</code>, <code>^=</code> atribuição simples e composta – sentença.</li>
+</ul>
+
+<p>A precedência de operadores segue os critérios:</p>
+<p>I. Quando dois operadores diferentes são usados juntos, o de maior precedência é avaliado primeiro;</p>
+<p>II. Operadores de mesma precedência são avaliados da esquerda para a direita, exceto <code>^</code>, unários e <code>? :</code>, que associam à direita. Assim, <code>2^3^2</code> vale <code>2^(3^2) = 512</code>;</p>
+<p>III. <code>^</code> é mais forte que o menos unário: <code>-x^2</code> vale <code>-(x^2)</code>;</p>
+<p>IV. Operadores aritméticos com um operando <code>fp</code> convertem o outro para <code>fp</code>; <code>string + x</code> converte <code>x</code> (de qualquer tipo primitivo) para texto;</p>
+<p>V. Os parênteses forçam a precedência;</p>
+<p>VI. <code>&amp;&amp;</code> e <code>||</code> operam em curto-circuito. Diferente de C, condições e operandos lógicos devem ser <code>bool</code>: um <code>int</code> não vale como condição.</p>
+
+<table>
+<caption>Tabela 1: Precedência de operadores (1 é a mais alta).</caption>
+<tr><th>Operador</th><th>Prec.</th><th>Tipos aplicados</th><th>Tipo de retorno</th></tr>
+<tr><td><code>()</code> <code>[]</code> <code>.</code></td><td>1</td><td>chamada, índice, membro</td><td>—</td></tr>
+<tr><td><code>^</code></td><td>2</td><td>int ou fp</td><td>int (int^int com expoente ≥ 0) ou fp</td></tr>
+<tr><td><code>-</code> <code>+</code> (unários)</td><td>3</td><td>int ou fp</td><td>mesmo tipo</td></tr>
+<tr><td><code>!</code></td><td>3</td><td>bool</td><td>bool</td></tr>
+<tr><td><code>~</code></td><td>3</td><td>int</td><td>int</td></tr>
+<tr><td><code>*</code> <code>/</code></td><td>4</td><td>int e/ou fp</td><td>int ou fp</td></tr>
+<tr><td><code>%</code></td><td>4</td><td>int</td><td>int</td></tr>
+<tr><td><code>+</code> <code>-</code></td><td>5</td><td>int e/ou fp</td><td>int ou fp</td></tr>
+<tr><td><code>+</code></td><td>5</td><td>string e qualquer primitivo</td><td>string</td></tr>
+<tr><td><code>&lt;&lt;</code> <code>&gt;&gt;</code></td><td>6</td><td>int</td><td>int</td></tr>
+<tr><td><code>&lt;</code> <code>&lt;=</code> <code>&gt;</code> <code>&gt;=</code></td><td>7</td><td>numéricos, chr, string</td><td>bool</td></tr>
+<tr><td><code>==</code> <code>!=</code></td><td>8</td><td>primitivos de mesmo tipo (ou numéricos)</td><td>bool</td></tr>
+<tr><td><code>&amp;</code></td><td>9</td><td>int</td><td>int</td></tr>
+<tr><td><code>|</code></td><td>10</td><td>int</td><td>int</td></tr>
+<tr><td><code>&amp;&amp;</code></td><td>11</td><td>bool</td><td>bool</td></tr>
+<tr><td><code>||</code></td><td>12</td><td>bool</td><td>bool</td></tr>
+<tr><td><code>? :</code></td><td>13</td><td>bool, e dois valores de mesmo tipo</td><td>tipo dos valores</td></tr>
+<tr><td><code>=</code> <code>op=</code> <code>++</code> <code>--</code></td><td>14</td><td>alvo e valor compatíveis</td><td>(sentença, sem valor)</td></tr>
+</table>
+
+<div class="nb">
+<p class="label">Exemplo:</p>
+<pre>function main() returns nil {
+    int a = 7
+    fp b = 2.0
+    outline a / 2
+    outline a / b
+    outline a % 3
+    outline 2 ^ 3 ^ 2
+    outline -2 ^ 2
+    outline 2 ^ -1
+    outline "a = " + a
+    outline !(a &gt; 2) || b == 2.0
+    outline a &gt; 5 &amp;&amp; b &lt; 1.0
+    outline a &gt; 5 ? "grande" : "pequeno"
+    outline (6 &amp; 3) + (6 | 3) + (1 &lt;&lt; 4) + ~0 + bxor(6, 3)
+    int x = 10
+    x += 5
+    x -= 3
+    x *= 2
+    x /= 4
+    x %= 4
+    x ^= 3
+    x++
+    x--
+    outline x
+}</pre>
+<p>O exemplo acima tem a saída:</p>
+<pre class="out">3
+3.5
+1
+512
+-4
+0.5
+a = 7
+true
+false
+grande
+29
+8</pre>
+</div>
+
+<h2>3. Funções Nativas</h2>
+<p>O compilador reconhece previamente um conjunto de funções nativas. Como as funções do usuário, elas podem ser chamadas sem parênteses nas posições descritas na seção 5.</p>
+
+<ul><li><b>Função <code>enter</code></b></li></ul>
+<p>Lê uma linha da entrada padrão (sem o <code>\n</code> final) e a converte para o tipo esperado pelo contexto, que é o tipo do alvo da declaração ou atribuição. Fora desse caso, devolve <code>string</code>. A execução fica parada até o usuário digitar o valor e pressionar <code>&lt;Enter&gt;</code>. Se o texto não puder ser convertido (por exemplo <code>"abc"</code> para <code>int</code>), ocorre erro em tempo de execução. Para <code>bool</code> são aceitos <code>true</code> e <code>false</code>; para <code>chr</code>, o primeiro caractere.</p>
+<p class="label">Sentença de entrada padrão:</p>
+<pre>&lt;tipo&gt; &lt;identificador&gt; = enter()
+&lt;alvo&gt; = enter()</pre>
+
+<ul><li><b>Funções <code>out</code> e <code>outline</code></b></li></ul>
+<p>Enviam para a saída padrão o valor de uma expressão de qualquer tipo primitivo. <code>out</code> não quebra a linha; <code>outline</code> acrescenta <code>\n</code> (e, sem argumento, imprime só a quebra). Um <code>fp</code> é impresso com a menor representação que preserva o valor (<code>3.5</code>, <code>10.0</code>, <code>1e+20</code>); um <code>bool</code>, como <code>true</code>/<code>false</code>. Para imprimir vários valores, usa-se interpolação ou concatenação.</p>
+<p class="label">Sentença de saída padrão:</p>
+<pre>out &lt;expressão&gt;          ou   out(&lt;expressão&gt;)
+outline &lt;expressão&gt;      ou   outline(&lt;expressão&gt;)</pre>
+
+<ul><li><b>Interpolação em strings (<code>@</code>)</b></li></ul>
+<p>Dentro de qualquer literal de string, <code>@</code> insere o valor de uma expressão já convertido para texto.</p>
+<table>
+<tr><th>Forma</th><th>O que captura</th><th>Exemplo</th></tr>
+<tr><td><code>@nome</code></td><td>identificador seguido de <code>.membro</code>, <code>[índice]</code> e <code>(args)</code> encadeados</td><td><code>"Área = @c.area()"</code>, <code>"Nota: @notas[i]"</code></td></tr>
+<tr><td><code>@{expressão}</code></td><td>qualquer expressão</td><td><code>"Total: @{a + b}"</code></td></tr>
+<tr><td><code>\@</code></td><td>o caractere <code>@</code> literal</td><td><code>"joao\@ufpi.br"</code></td></tr>
+</table>
+
+<ul><li><b>Funções de conversão e utilidades</b></li></ul>
+<table>
+<tr><th>Função</th><th>Recebe</th><th>Devolve</th><th>Descrição</th></tr>
+<tr><td><code>toint(x)</code></td><td>fp, string, chr</td><td>int</td><td>Converte; fp é truncado</td></tr>
+<tr><td><code>tofp(x)</code></td><td>int, string</td><td>fp</td><td>Converte</td></tr>
+<tr><td><code>tostr(x)</code></td><td>qualquer primitivo</td><td>string</td><td>Representação textual</td></tr>
+<tr><td><code>tochr(x)</code></td><td>int</td><td>chr</td><td>Caractere de código <code>x</code></td></tr>
+<tr><td><code>len(x)</code></td><td>string ou arr</td><td>int</td><td>Número de caracteres ou de elementos</td></tr>
+<tr><td><code>abs(x)</code></td><td>int ou fp</td><td>mesmo tipo</td><td>Valor absoluto</td></tr>
+<tr><td><code>sqrt(x)</code></td><td>fp</td><td>fp</td><td>Raiz quadrada</td></tr>
+<tr><td><code>bxor(a, b)</code></td><td>int, int</td><td>int</td><td>XOU bit a bit</td></tr>
+<tr><td><code>substr(s, i, n)</code></td><td>string, int, int</td><td>string</td><td><code>n</code> caracteres a partir da posição <code>i</code></td></tr>
+</table>
+
+<div class="nb">
+<p class="label">Exemplo:</p>
+<pre>function main() returns nil {
+    out "Digite um número: "
+    int a = enter()
+    out "Digite um real: "
+    fp b = enter()
+    out "Digite seu nome: "
+    string nome = enter()
+    outline "Olá, @nome! Soma: @{a + b}"
+    outline toint(3.9)
+    outline tofp(10)
+    outline tostr(10 + 5) + "!"
+    outline tochr(65)
+    outline toint("42") + 1
+    outline len("joyful")
+    outline abs(-7)
+    outline sqrt(16.0)
+    outline substr("compilador", 0, 7)
+    outline "email: joao\@ufpi.br"
+}</pre>
+<p>O exemplo acima, com as entradas <code>3</code>, <code>2.5</code> e <code>Luca</code>, tem a saída:</p>
+<pre class="out">Digite um número: 3
+Digite um real: 2.5
+Digite seu nome: Luca
+Olá, Luca! Soma: 5.5
+3
+10.0
+15!
+A
+43
+6
+7
+4.0
+compila
+email: joao@ufpi.br</pre>
+</div>
+
+<h2>4. Controles de fluxo</h2>
+<p>O compilador reconhece a seleção <code>if</code>/<code>else</code> e a repetição <code>while … with … do</code>. Condições não levam parênteses, devem ser do tipo <code>bool</code> e todo bloco é delimitado por <code>{ }</code>, mesmo com uma só sentença. A <code>{</code> fica na mesma linha da condição.</p>
+
+<ul><li><b>Sentença if-else:</b></li></ul>
+<pre>if &lt;expressão_lógica&gt; {
+    ...
+} (else if &lt;expressão_lógica&gt; {
+    ...
+})* [else {
+    ...
+}]</pre>
+
+<ul><li><b>Sentença while-with-do:</b></li></ul>
+<pre>while &lt;expressão_lógica&gt; [with &lt;ação&gt; (, &lt;ação&gt;)*] do {
+    ...
+    [break]
+    [continue]
+    ...
+}</pre>
+<p>Execução: (1) avalia a condição; se for <code>false</code>, o laço termina; (2) executa o corpo; (3) executa as ações do <code>with</code>, se houver, e volta ao passo 1. Uma ação é uma atribuição, um <code>++</code>/<code>--</code> ou uma chamada com parênteses. Sem <code>with</code>, o laço é um <code>while</code> comum; com <code>with</code>, faz o papel do <code>for</code> de C. <code>break</code> sai do laço mais interno; <code>continue</code> pula o resto do corpo, mas ainda executa as ações do <code>with</code>.</p>
+
+<div class="nb">
+<p class="label">Exemplo:</p>
+<pre>function main() returns nil {
+    fp media = 6.0
+    if media &gt;= 7.0 {
+        outline "Aprovado"
+    } else if media &gt;= 5.0 {
+        outline "Recuperação"
+    } else {
+        outline "Reprovado"
+    }
+
+    int i = 0
+    while i &lt; 5 with i++ do {
+        if i == 1 {
+            continue
+        }
+        if i == 4 {
+            break
+        }
+        out "@i "
+    }
+    outline ""
+
+    int j = 0
+    int k = 10
+    while j &lt; k with j++, k-- do {
+    }
+    outline "j = @j, k = @k"
+
+    string r = ""
+    while r != "sair" do {
+        r = enter()
+        outline "lido: @r"
+    }
+}</pre>
+<p>O exemplo acima, com as entradas <code>oi</code> e <code>sair</code>, tem a saída:</p>
+<pre class="out">Recuperação
+0 2 3
+j = 5, k = 5
+lido: oi
+lido: sair</pre>
+</div>
+
+<h2>5. Declaração de funções</h2>
+<p>Funções são declaradas com a palavra <code>function</code>, um nome, uma lista de parâmetros e o tipo de retorno depois de <code>returns</code>. O valor é devolvido com <code>-&gt; expressão</code>, que encerra a função; todo caminho de execução precisa terminar em <code>-&gt;</code>, senão há erro de compilação. Uma função sem valor de retorno é declarada com <code>returns nil</code> e pode usar <code>-&gt;</code> sozinho para sair mais cedo.</p>
+<ul>
+  <li>Parâmetros (<code>tipo nome</code>) admitem tipos primitivos, instâncias de <code>type</code> (passados por valor, como cópia) e vetores, escritos sem tamanho (<code>int arr v</code>) e passados por referência.</li>
+  <li>O retorno pode ser um tipo primitivo ou uma instância de <code>type</code>, mas não um vetor.</li>
+  <li>Funções têm escopo global, não podem ser aninhadas e não podem ter o nome de outra função, <code>type</code>, nativa ou variável global. Não há sobrecarga.</li>
+  <li>Funções e <code>type</code>s podem ser declarados em qualquer ponto do arquivo e usados antes da declaração (o compilador faz duas passagens), sem protótipos. Recursão é permitida.</li>
+</ul>
+<p class="label">Sentença de função:</p>
+<pre>function &lt;nome&gt;(&lt;tipo&gt; &lt;p1&gt;, &lt;tipo&gt; &lt;p2&gt;, ...) returns &lt;tipo&gt; {
+    ...
+    -&gt; &lt;expressão&gt;
+}
+
+function &lt;nome&gt;(&lt;lista_de_parâmetros&gt;) returns nil {
+    ...
+    [-&gt;]
+}</pre>
+
+<p class="label">Chamada de função e método.</p>
+<p>Os parênteses são opcionais (estilo Ruby) em duas posições: na sentença isolada e no lado direito inteiro de uma declaração, atribuição ou <code>-&gt;</code>. Dentro de uma expressão maior, de uma condição ou de uma ação do <code>with</code>, eles são obrigatórios. Os argumentos começam na mesma linha do nome. Em métodos, a instância antes do <code>.</code> é passada como <code>own</code>.</p>
+<table>
+<tr><th>Posição</th><th>Sem parênteses</th><th>Com parênteses</th></tr>
+<tr><td>Sentença isolada</td><td><code>linha 10</code>, <code>c.depositar 50.0</code></td><td><code>linha(10)</code></td></tr>
+<tr><td>Lado direito inteiro de <code>=</code> ou <code>-&gt;</code></td><td><code>int f = fatorial 5</code></td><td><code>int f = fatorial(5)</code></td></tr>
+<tr><td>Dentro de expressão, condição ou <code>with</code></td><td>não permitido</td><td><code>if fatorial(5) &gt; 100 { }</code></td></tr>
+</table>
+
+<h3>5.1 Regras para uso de variáveis, constantes e seu escopo</h3>
+<p>O escopo define onde um identificador é visível.</p>
+<ul>
+  <li><b>Escopo global:</b> variáveis declaradas fora de funções e <code>type</code>s são visíveis da declaração até o fim do arquivo, em todas as funções e métodos. O valor inicial de uma global deve ser uma expressão constante.</li>
+  <li><b>Escopo de bloco (local):</b> variáveis declaradas dentro de um bloco <code>{ }</code> (corpo de função, <code>if</code>, <code>while</code>) são visíveis da declaração até a <code>}</code> do bloco, incluindo sub-blocos. Parâmetros valem no corpo da função. Atributos valem nos métodos com <code>own</code>.</li>
+  <li><b>Resolução de nomes:</b> bloco mais interno → blocos externos → parâmetros → atributos (em método com <code>own</code>) → globais. Uma local pode sombrear um nome de fora.</li>
+  <li><b>Re-declaração:</b> não é permitido declarar novamente um nome no mesmo bloco, nem dar a uma variável o nome de uma função ou <code>type</code>.</li>
+  <li><b>Constantes (<code>fixed</code>):</b> <code>fixed</code> antes do tipo declara uma constante. A inicialização é obrigatória e qualquer atribuição posterior é erro de compilação. Constantes podem ser globais, locais ou atributos; vetores não podem ser <code>fixed</code>.</li>
+</ul>
+
+<div class="nb">
+<p class="label">Exemplo:</p>
+<pre>fixed int MAX = 5                 // constante global
+int chamadas = 0                  // variável global
+
+type Retangulo {
+    fp largura, fp altura
+    method area(own) returns fp {
+        -&gt; largura * altura
+    }
+}
+
+function fatorial(int n) returns int {
+    chamadas++                    // altera a global
+    if n &lt;= 1 {
+        -&gt; 1
+    }
+    -&gt; n * fatorial(n - 1)
+}
+
+function somar(int arr v) returns int {          // vetor por referência
+    int total = 0                                // local
+    int i = 0
+    while i &lt; len(v) with i++ do {
+        total += v[i]
+    }
+    -&gt; total
+}
+
+function dobrar(Retangulo r) returns Retangulo { // objeto por valor
+    r.largura *= 2
+    -&gt; r
+}
+
+function linha(int n) returns nil {
+    if n &lt;= 0 {
+        -&gt;                        // saída antecipada
+    }
+    while n &gt; 0 with n-- do {
+        out "-"
+    }
+    outline ""
+}
+
+function main() returns nil {
+    int arr v = MAX
+    int i = 0
+    while i &lt; MAX with i++ do {
+        v[i] = i + 1
+    }
+    outline "soma = @{somar(v)}"
+    int f = fatorial 5            // chamada sem parênteses
+    outline "5! = @f em @chamadas chamadas"
+    Retangulo r
+    r.largura = 2.0
+    r.altura = 3.0
+    Retangulo d = dobrar(r)
+    outline "área original @r.area(), dobrada @d.area()"
+    linha 10
+    fixed fp TAXA = 0.1           // constante local
+    int x = 1
+    if true {
+        int x = 2                 // sombreia a local externa
+        outline "interno: @x"
+    }
+    outline "externo: @x, taxa: @TAXA"
+}</pre>
+<p>O exemplo acima tem a saída:</p>
+<pre class="out">soma = 15
+5! = 120 em 5 chamadas
+área original 6.0, dobrada 12.0
+----------
+interno: 2
+externo: 1, taxa: 0.1</pre>
+</div>
+
+<h3>5.2 Programa</h3>
+<p>Todo programa Joyful Vars é escrito em um único arquivo de texto sem formatação com extensão <code>.jvl</code>. São permitidos comentários de linha (<code>// …</code>) e de bloco (<code>/* … */</code>). O programa deve ter exatamente uma função <code>main</code>, sem parâmetros, declarada com <code>returns nil</code> ou <code>returns int</code> (o valor vira o código de saída do processo). A execução inicializa as variáveis globais na ordem do arquivo e depois chama <code>main</code>.</p>
+
+<div class="nb">
+<p class="label">Exemplo:</p>
+<pre>fixed int MAX = 3                   // constante global
+int chamadas = 0                    // variável global
+
+type Aluno {
+    string nome
+    fp arr notas = 3
+
+    method media(own) returns fp {
+        fp soma                     // local, começa em 0.0
+        int i = 0
+        while i &lt; len(notas) with i++ do {
+            soma += notas[i]
+        }
+        -&gt; soma / len(notas)
+    }
+
+    method situacao(own) returns string {
+        fp m = media()
+        if m &gt;= 7.0 {
+            -&gt; "aprovado"
+        } else if m &gt;= 5.0 {
+            -&gt; "recuperação"
+        } else {
+            -&gt; "reprovado"
+        }
+    }
+}
+
+function fatorial(int n) returns int {
+    chamadas++
+    if n &lt;= 1 {
+        -&gt; 1
+    }
+    -&gt; n * fatorial(n - 1)
+}
+
+function main() returns nil {
+    Aluno a
+    out "Nome: "
+    a.nome = enter()
+
+    int i = 0
+    while i &lt; MAX with i++ do {
+        out "Nota @{i + 1}: "
+        a.notas[i] = enter()
+    }
+
+    outline "@a.nome: média @a.media(), @a.situacao()"
+
+    int f = fatorial 5              // chamada sem parênteses
+    outline "5! = @f em @chamadas chamadas"
+    outline "2^10 = @{2 ^ 10}, -2^2 = @{-2 ^ 2}"
+    bool par = f % 2 == 0 &amp;&amp; !(f &lt; 0)
+    outline par ? "par" : "ímpar"
+}</pre>
+<p>O exemplo acima, com as entradas <code>Ana</code>, <code>8</code>, <code>7.5</code> e <code>9</code>, tem a saída:</p>
+<pre class="out">Nome: Ana
+Nota 1: 8
+Nota 2: 7.5
+Nota 3: 9
+Ana: média 8.166666666666666, aprovado
+5! = 120 em 5 chamadas
+2^10 = 1024, -2^2 = -4
+par</pre>
+</div>
+
+</body>
+</html>
