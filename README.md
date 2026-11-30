@@ -364,7 +364,8 @@ compiler/
   ide.py                 análise para o editor: hover, definição, símbolos, erros
 examples/                exemplos (soma, circulo, aluno, erros/ e os níveis
                          iniciante/, intermediario/, avancado/)
-docs/                    especificação em PDF (e o HTML de origem)
+docs/                    especificação em PDF (e o HTML de origem) e as regras do
+                         compilador (REGRAS.md e regras_compilador.pdf)
 runtime/runtime.c        E/S, strings, conversões e erros de execução
 jvc.py                   linha de comando
 jvl_lsp.py               servidor de linguagem (LSP) para o editor
@@ -373,6 +374,11 @@ scripts/gen_parser.py    regenera o parser
 ```
 
 ### Fases
+
+As regras léxicas, sintáticas e semânticas e as regras de tradução para LLVM estão
+detalhadas, com exemplos de erro e trechos de IR, em [docs/REGRAS.md](docs/REGRAS.md)
+(também em PDF: [docs/regras_compilador.pdf](docs/regras_compilador.pdf)).
+
 
 1. **Parse.** O `JoyLexer` (subclasse do lexer gerado) sobrescreve `nextToken()`
    e descarta o `NL` em quatro casos: dentro de `(`/`[` abertos, depois de operador
