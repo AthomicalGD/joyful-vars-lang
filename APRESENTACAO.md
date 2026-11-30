@@ -49,6 +49,9 @@ Se o PowerShell bloquear o `Activate.ps1`, rode antes
 
 ## a) Regras léxicas, sintáticas e semânticas
 
+Resumo de todas as regras, com exemplos de erro: `docs/REGRAS.md` (seções 1 a 3) ou
+`docs/regras_compilador.pdf`.
+
 Arquivos para mostrar:
 
 | Regra | Arquivo |
@@ -76,6 +79,8 @@ Get-Content -Raw -Encoding UTF8 examples\erros\semantico.jvl | python jvc.py
 ```
 
 ## b) Tradução para LLVM IR
+
+Regras de tradução com trechos reais de IR: `docs/REGRAS.md`, seção 4.
 
 Arquivo para mostrar: `compiler/codegen.py`. A tabela "Mapeamento para LLVM" do
 README cabe num slide. Para ver o IR **sem otimização**, que é mais fácil de ler:
