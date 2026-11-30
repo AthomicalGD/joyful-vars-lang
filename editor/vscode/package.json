@@ -1,0 +1,43 @@
+{
+  "name": "joyful-vars",
+  "displayName": "Joyful Vars",
+  "description": "Suporte à linguagem Joyful Vars (.jvl): cores, erros no editor, detalhes ao passar o mouse e ir para a definição.",
+  "version": "0.1.0",
+  "publisher": "joyful-vars",
+  "license": "MIT",
+  "engines": { "vscode": "^1.82.0" },
+  "categories": ["Programming Languages"],
+  "main": "./extension.js",
+  "activationEvents": ["onLanguage:jvl"],
+  "contributes": {
+    "languages": [
+      {
+        "id": "jvl",
+        "aliases": ["Joyful Vars", "jvl"],
+        "extensions": [".jvl"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      { "language": "jvl", "scopeName": "source.jvl", "path": "./syntaxes/jvl.tmLanguage.json" }
+    ],
+    "configuration": {
+      "title": "Joyful Vars",
+      "properties": {
+        "joyfulVars.pythonPath": {
+          "type": "string",
+          "default": "",
+          "description": "Python usado para rodar o servidor. Vazio: usa o .venv do workspace, se existir, senão python3 (Linux/macOS) ou python (Windows)."
+        },
+        "joyfulVars.serverPath": {
+          "type": "string",
+          "default": "",
+          "description": "Caminho do jvl_lsp.py. Vazio: procura na raiz das pastas abertas e nas pastas acima do arquivo .jvl."
+        }
+      }
+    }
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Joyful Vars",
+  "scopeName": "source.jvl",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#declarations" },
+    { "include": "#strings" },
+    { "include": "#chars" },
+    { "include": "#numbers" },
+    { "include": "#keywords" },
+    { "include": "#operators" },
+    { "include": "#calls" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        { "name": "comment.line.double-slash.jvl", "match": "//.*$" },
+        { "name": "comment.block.jvl", "begin": "/\\*", "end": "\\*/" }
+      ]
+    },
+    "declarations": {
+      "patterns": [
+        {
+          "match": "\\b(function|method)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": { "1": { "name": "storage.type.function.jvl" }, "2": { "name": "entity.name.function.jvl" } }
+        },
+        {
+          "match": "\\b(type)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": { "1": { "name": "storage.type.class.jvl" }, "2": { "name": "entity.name.type.class.jvl" } }
+        }
+      ]
+    },
+    "strings": {
+      "name": "string.quoted.double.jvl",
+      "begin": "\"",
+      "end": "\"|$",
+      "patterns": [
+        { "name": "constant.character.escape.jvl", "match": "\\\\." },
+        {
+          "name": "meta.interpolation.jvl",
+          "begin": "@\\{",
+          "end": "\\}",
+          "beginCaptures": { "0": { "name": "punctuation.section.interpolation.begin.jvl" } },
+          "endCaptures": { "0": { "name": "punctuation.section.interpolation.end.jvl" } },
+          "patterns": [{ "include": "#numbers" }, { "include": "#keywords" }, { "include": "#operators" }, { "include": "#calls" }]
+        },
+        {
+          "name": "variable.other.interpolated.jvl",
+          "match": "@[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*|\\[[^\\]\"]*\\]|\\([^)\"]*\\))*"
+        }
+      ]
+    },
+    "chars": {
+      "name": "string.quoted.single.jvl",
+      "match": "'(\\\\.|[^'\\\\])'"
+    },
+    "numbers": {
+      "patterns": [
+        { "name": "constant.numeric.float.jvl", "match": "\\b\\d+\\.\\d+([eE][+-]?\\d+)?\\b" },
+        { "name": "constant.numeric.integer.jvl", "match": "\\b\\d+\\b" }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        { "name": "keyword.control.jvl", "match": "\\b(if|else|while|with|do|break|continue)\\b" },
+        { "name": "keyword.control.return.jvl", "match": "->" },
+        { "name": "storage.type.primitive.jvl", "match": "\\b(int|fp|string|bool|chr|arr|nil)\\b" },
+        { "name": "storage.modifier.jvl", "match": "\\b(fixed|returns)\\b" },
+        { "name": "variable.language.own.jvl", "match": "\\bown\\b" },
+        { "name": "constant.language.boolean.jvl", "match": "\\b(true|false)\\b" },
+        { "name": "support.function.builtin.jvl", "match": "\\b(enter|out|outline|len|toint|tofp|tostr|tochr|abs|sqrt|bxor|substr)\\b" }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        { "name": "keyword.operator.assignment.compound.jvl", "match": "\\+=|-=|\\*=|/=|%=|\\^=" },
+        { "name": "keyword.operator.increment.jvl", "match": "\\+\\+|--" },
+        { "name": "keyword.operator.comparison.jvl", "match": "==|!=|<=|>=|<|>" },
+        { "name": "keyword.operator.logical.jvl", "match": "&&|\\|\\||!" },
+        { "name": "keyword.operator.bitwise.jvl", "match": "<<|>>|&|\\||~" },
+        { "name": "keyword.operator.arithmetic.jvl", "match": "\\+|-|\\*|/|%|\\^" },
+        { "name": "keyword.operator.ternary.jvl", "match": "\\?|:" },
+        { "name": "keyword.operator.assignment.jvl", "match": "=" }
+      ]
+    },
+    "calls": {
+      "patterns": [
+        { "name": "variable.other.constant.jvl", "match": "\\b[A-Z][A-Z0-9_]+\\b" },
+        { "name": "entity.name.type.jvl", "match": "\\b[A-Z][A-Za-z0-9_]*\\b" },
+        {
+          "match": "\\b([a-z_][A-Za-z0-9_]*)\\s*(?=\\()",
+          "captures": { "1": { "name": "entity.name.function.call.jvl" } }
+        }
+      ]
+    }
+  }
+}
