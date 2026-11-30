@@ -276,3 +276,17 @@ rm -f programa iniciante intermediario avancado soma.ll
 ```powershell
 Remove-Item *.exe, soma.ll
 ```
+
+**Extensão do VS Code** (hover, erros sublinhados, F12). Instale uma vez e abra a
+pasta do repositório:
+
+**Linux / Windows**
+```bash
+code --install-extension editor/vscode/joyful-vars-0.1.0.vsix
+code .
+```
+
+Na demonstração:
+- abra `examples/avancado/acerto.jvl` e passe o mouse sobre `fatorial`, `chamadas`,
+  `TAXA` e `Conta`;
+- abra `examples/avancado/erro_semantico.jvl` para mostrar os erros sublinhados.

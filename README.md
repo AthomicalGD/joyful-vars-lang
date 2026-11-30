@@ -33,7 +33,7 @@ O compilador precisa de três coisas:
 | Pré-requisito | Para quê |
 | --- | --- |
 | Python 3.11 ou superior | roda o compilador |
-| Bibliotecas Python (`requirements.txt`) | `antlr4-python3-runtime` (parser), `llvmlite` (LLVM IR e código de máquina), `pytest` (testes) |
+| Bibliotecas Python (`requirements.txt`) | `antlr4-python3-runtime` (parser), `llvmlite` (LLVM IR e código de máquina), `pytest` (testes), `pygls` (servidor do editor, opcional para compilar) |
 | Compilador C (`gcc` ou `clang`) | liga o código gerado ao runtime (`runtime/runtime.c`) e produz o executável |
 
 O llvmlite já traz o LLVM, então não é preciso instalar o LLVM nem o clang.
@@ -283,6 +283,50 @@ programa e o programa termina com código 1:
 erro em tempo de execucao (linha 4): indice 3 fora do vetor de tamanho 3
 ```
 
+## Editor: extensão do VS Code
+
+A pasta [editor/vscode](editor/vscode) tem uma extensão que liga os arquivos `.jvl`
+ao servidor de linguagem [jvl_lsp.py](jvl_lsp.py). O servidor reaproveita as fases de
+análise do compilador (parse e visitors 1 e 2), sem gerar código:
+
+| Recurso | Como usar |
+| --- | --- |
+| **Detalhes ao passar o mouse** | Sobre uma função mostra a assinatura (`function fatorial(int n) returns int`); sobre um método, o type dele; sobre uma variável, o tipo, se é global, local, parâmetro, atributo ou constante (`fixed`, com o valor) e a linha da declaração; sobre um type, os atributos e métodos; sobre uma nativa, o que ela faz. Os comentários `//` logo acima da declaração (ou no fim da linha de uma variável) aparecem como documentação. Funciona também dentro de interpolação (`"@c.saldo"`). |
+| **Erros no editor** | Erros léxicos, sintáticos e semânticos sublinhados em vermelho, com a mesma mensagem do `jvc`, enquanto você digita |
+| **Ir para a definição** | `F12` ou `Ctrl`+clique em um nome |
+| **Símbolos do arquivo** | `Ctrl+Shift+O` ou o painel *Estrutura* (*Outline*) |
+| **Cores** | palavras-chave, tipos, `->`, strings com `@` interpolado, constantes em caixa alta |
+
+Enquanto o código está com erro de sintaxe, o hover usa a última versão que passou do
+parse. Com erro semântico, a análise continua e o hover funciona normalmente.
+
+### Instalação
+
+1. Crie o `.venv` na raiz do repositório e instale `requirements.txt` (seção
+   [Bibliotecas Python](#2-bibliotecas-python)); ele inclui o `pygls`.
+2. Instale a extensão já empacotada:
+
+   ```sh
+   code --install-extension editor/vscode/joyful-vars-0.1.0.vsix
+   ```
+
+   Ou, no VS Code: *Extensões* → `...` → *Instalar do VSIX...*.
+3. Abra **a pasta do repositório** no VS Code (*Arquivo → Abrir Pasta*) e um `.jvl`.
+
+A extensão acha sozinha o `jvl_lsp.py` (na pasta aberta ou acima do arquivo) e o
+Python do `.venv` (`.venv/bin/python` no Linux/macOS, `.venv\Scripts\python.exe` no
+Windows). Sem `.venv`, ela usa `python3` (Linux/macOS) ou `python` (Windows). Para
+outro caminho, defina `joyfulVars.pythonPath` ou `joyfulVars.serverPath` nas
+configurações. Se algo falhar, veja *Saída* → *Joyful Vars*.
+
+### Reempacotar a extensão (precisa de Node.js)
+
+```sh
+cd editor/vscode
+npm install
+npx @vscode/vsce package --skip-license --allow-missing-repository
+```
+
 ## Testes
 
 ```sh
@@ -298,6 +342,8 @@ python -m pytest tests -q
   gerado, mensagens de erro).
 - `tests/test_niveis.py`: os exemplos por nível (acerto com saída esperada e
   cada erro com tipo e linha).
+- `tests/test_ide.py`: hover, definição, símbolos e erros da análise para o editor,
+  e uma conversa completa com o servidor LSP pela entrada/saída padrão.
 - Os exemplos de `examples/` também são testados.
 
 ## Estrutura
@@ -315,11 +361,14 @@ compiler/
   semantic.py            visitor 2: tipos, escopo, constantes, retornos; anota a árvore
   codegen.py             visitor 3: LLVM IR com llvmlite
   driver.py              fases, otimização, objeto e ligação
+  ide.py                 análise para o editor: hover, definição, símbolos, erros
 examples/                exemplos (soma, circulo, aluno, erros/ e os níveis
                          iniciante/, intermediario/, avancado/)
 docs/                    especificação em PDF (e o HTML de origem)
 runtime/runtime.c        E/S, strings, conversões e erros de execução
 jvc.py                   linha de comando
+jvl_lsp.py               servidor de linguagem (LSP) para o editor
+editor/vscode/           extensão do VS Code (cores e cliente do LSP)
 scripts/gen_parser.py    regenera o parser
 ```
 
