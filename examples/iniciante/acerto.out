@@ -1,0 +1,16 @@
+Nome: Idade: Altura (m): Inicial: Estuda (true/false): soma: 30, subtração: 10
+multiplicação: 40, divisão inteira: 6, divisão real: 6.666666666666667
+resto: 2, potência: 1024, potência real: 2.7224999999999997
+menos unário: -20, mais unário: 1.65
+área do círculo de raio 2: 12.56636
+maior de idade: true, menor que 60: true
+igual a 20: true, diferente de 20: false
+altura > 1.8: false, altura <= 1.5: false
+estuda e maior: true, estuda ou maior: true, não estuda: false
+condicional: adulto
+bits: 2 7 5 -1 16 64
+Olá, Ana!
+inicial: A, código: 65, tamanho do nome: 3
+c = 9
+vetor: 20 40 60 (tamanho 3)
+ponto: (3, -4), distância à origem: 5.0

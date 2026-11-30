@@ -1,0 +1,77 @@
+// Nível intermediário: sentenças de atribuição e controle de fluxo
+// (if / else if / else, while com e sem 'with', break e continue).
+
+function main() returns nil {
+    out "Quantas notas? "
+    int n = enter()
+    int arr notas = n
+
+    // repetição com ação (papel do for de C)
+    int i = 0
+    while i < n with i++ do {
+        out "Nota @{i + 1}: "
+        notas[i] = enter()
+    }
+
+    // acumuladores com atribuição composta
+    int soma = 0
+    int maior = notas[0]
+    int menor = notas[0]
+    int aprovados = 0
+    i = 0
+    while i < n with i++ do {
+        soma += notas[i]
+        if notas[i] > maior {
+            maior = notas[i]
+        }
+        if notas[i] < menor {
+            menor = notas[i]
+        }
+        if notas[i] < 7 {
+            continue                 // pula para a próxima nota (ainda faz i++)
+        }
+        aprovados++
+    }
+    fp media = tofp(soma) / n
+    outline "média: @media, maior: @maior, menor: @menor, notas >= 7: @aprovados"
+
+    // seleção encadeada
+    if media >= 7.0 {
+        outline "turma aprovada"
+    } else if media >= 5.0 {
+        outline "turma em recuperação"
+    } else {
+        outline "turma reprovada"
+    }
+
+    // duas variáveis de controle na mesma ação
+    int a = 0
+    int b = 10
+    while a < b with a++, b-- do {
+    }
+    outline "encontro em a = @a, b = @b"
+
+    // while comum (sem ação) com break
+    int alvo = maior
+    int tentativas = 0
+    while true do {
+        tentativas++
+        out "Adivinhe a maior nota: "
+        int palpite = enter()
+        if palpite == alvo {
+            outline "acertou em @tentativas tentativa(s)"
+            break
+        } else if palpite < alvo {
+            outline "mais alto"
+        } else {
+            outline "mais baixo"
+        }
+    }
+
+    // contagem regressiva com decremento
+    int k = 5
+    while k > 0 with k-- do {
+        out "@k "
+    }
+    outline "fim"
+}

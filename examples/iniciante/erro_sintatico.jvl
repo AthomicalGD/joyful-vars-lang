@@ -1,0 +1,4 @@
+function main() returns nil {
+    int arr notas = [7, 8, 9]
+    outline notas[0]
+}

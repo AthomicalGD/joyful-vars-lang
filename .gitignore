@@ -5,3 +5,9 @@ __pycache__/
 *.o
 *.ll
 *.antlr/
+# executáveis gerados na raiz no Linux (sem .exe)
+/programa
+/iniciante
+/intermediario
+/avancado
+/soma

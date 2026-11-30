@@ -1,0 +1,109 @@
+// Nível avançado: funções com tipos básicos e derivados, escopo local e
+// global, constantes, métodos, recursão e chamadas sem parênteses.
+
+fixed int TAM = 5                  // constante global
+int chamadas = 0                   // variável global (alterada pelas funções)
+
+type Conta {
+    string titular
+    fp saldo
+    fixed fp TAXA = 0.02           // atributo constante
+
+    method depositar(own, fp valor) returns nil {
+        saldo += valor
+    }
+
+    method sacar(own, fp valor) returns bool {
+        if valor > saldo {
+            -> false
+        }
+        saldo -= valor
+        -> true
+    }
+
+    method liquido(own) returns fp {
+        -> saldo * (1 - TAXA)
+    }
+}
+
+// tipo básico, recursão e global
+function fatorial(int n) returns int {
+    chamadas++
+    if n <= 1 {
+        -> 1
+    }
+    -> n * fatorial(n - 1)
+}
+
+// vetor por referência: altera o vetor de quem chamou
+function preencher(int arr v) returns nil {
+    int i = 0                      // local da função
+    while i < len(v) with i++ do {
+        v[i] = (i + 1) ^ 2
+    }
+}
+
+function somar(int arr v) returns int {
+    int total = 0
+    int i = 0
+    while i < len(v) with i++ do {
+        total += v[i]
+    }
+    -> total
+}
+
+// objeto por valor: recebe uma cópia e devolve outra instância
+function comBonus(Conta c, fp bonus) returns Conta {
+    c.depositar bonus
+    -> c
+}
+
+function maior(fp a, fp b) returns fp {
+    -> a > b ? a : b
+}
+
+function linha(int n) returns nil {
+    if n <= 0 {
+        ->                         // saída antecipada
+    }
+    while n > 0 with n-- do {
+        out "="
+    }
+    outline ""
+}
+
+function main() returns nil {
+    out "Titular: "
+    Conta c
+    c.titular = enter()
+    out "Depósito inicial: "
+    fp dep = enter()
+    c.depositar dep                // método sem parênteses
+    out "Saque: "
+    fp saque = enter()
+    if !c.sacar(saque) {
+        outline "saldo insuficiente"
+    }
+    Conta d = comBonus(c, 100.0)
+    linha 30
+    outline "@c.titular: saldo @c.saldo, líquido @c.liquido()"
+    outline "cópia com bônus: saldo @d.saldo (original continua @c.saldo)"
+
+    int arr quad = TAM
+    preencher(quad)
+    outline "quadrados: @quad[0] @quad[1] @quad[2] @quad[3] @quad[4], soma @{somar(quad)}"
+
+    out "n para n!: "
+    int n = enter()
+    int f = fatorial n             // chamada sem parênteses no lado direito
+    outline "@n! = @f (@chamadas chamadas recursivas)"
+    outline "maior entre @dep e @saque: @{maior(dep, saque)}"
+
+    int x = 1                      // local de main
+    if true {
+        int x = 2                  // sombreia o x de fora, só neste bloco
+        outline "x interno = @x"
+    }
+    outline "x externo = @x"
+    linha 30
+}

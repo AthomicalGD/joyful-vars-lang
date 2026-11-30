@@ -1,6 +1,6 @@
 # Especificação da Linguagem — estilo C
 
-Nov 27, 2026 · @João Pedro
+Nov 27, 2026 · João Pedro Saleh e Lucas Vilarinho
 
 ## Visão geral e convenções léxicas
 

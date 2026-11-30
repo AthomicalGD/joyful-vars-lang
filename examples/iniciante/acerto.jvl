@@ -1,0 +1,72 @@
+// Nível iniciante: declarações, entrada, operações e saída.
+// Usa todos os tipos básicos (int, fp, string, bool, chr), os derivados
+// (vetor arr e classe type) e todos os operadores da linguagem.
+
+fixed fp PI = 3.14159
+
+type Ponto {
+    int x, int y
+}
+
+function main() returns nil {
+    // ---- entrada
+    out "Nome: "
+    string nome = enter()
+    out "Idade: "
+    int idade = enter()
+    out "Altura (m): "
+    fp altura = enter()
+    out "Inicial: "
+    chr inicial = enter()
+    out "Estuda (true/false): "
+    bool estuda = enter()
+
+    // ---- tipos derivados
+    int arr v = 3
+    v[0] = idade
+    v[1] = idade * 2
+    v[2] = v[0] + v[1]
+    Ponto p
+    p.x = 3
+    p.y = -4
+
+    // ---- aritméticos (binários e unários)
+    outline "soma: @{idade + 10}, subtração: @{idade - 10}"
+    outline "multiplicação: @{idade * 2}, divisão inteira: @{idade / 3}, divisão real: @{idade / 3.0}"
+    outline "resto: @{idade % 3}, potência: @{2 ^ 10}, potência real: @{altura ^ 2}"
+    outline "menos unário: @{-idade}, mais unário: @{+altura}"
+    outline "área do círculo de raio 2: @{PI * 2 ^ 2}"
+
+    // ---- relacionais e lógicos
+    bool maior = idade >= 18
+    outline "maior de idade: @maior, menor que 60: @{idade < 60}"
+    outline "igual a 20: @{idade == 20}, diferente de 20: @{idade != 20}"
+    outline "altura > 1.8: @{altura > 1.8}, altura <= 1.5: @{altura <= 1.5}"
+    outline "estuda e maior: @{estuda && maior}, estuda ou maior: @{estuda || maior}, não estuda: @{!estuda}"
+    outline "condicional: " + (maior ? "adulto" : "jovem")
+
+    // ---- bit a bit
+    outline "bits: @{6 & 3} @{6 | 3} @{bxor(6, 3)} @{~0} @{1 << 4} @{256 >> 2}"
+
+    // ---- strings e chr
+    string saudacao = "Olá, " + nome + "!"
+    outline saudacao
+    outline "inicial: @inicial, código: @{toint(inicial)}, tamanho do nome: @{len(nome)}"
+
+    // ---- atribuições compostas, incremento e decremento
+    int c = 10
+    c += 5
+    c -= 3
+    c *= 2
+    c /= 4
+    c %= 4
+    c ^= 3
+    c++
+    c++
+    c--
+    outline "c = @c"
+
+    // ---- derivados
+    outline "vetor: @v[0] @v[1] @v[2] (tamanho @{len(v)})"
+    outline "ponto: (@p.x, @p.y), distância à origem: @{sqrt(tofp(p.x ^ 2 + p.y ^ 2))}"
+}

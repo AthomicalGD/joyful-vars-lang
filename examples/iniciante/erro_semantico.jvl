@@ -1,0 +1,19 @@
+fixed fp PI = 3.14
+
+type Ponto {
+    int x, int y
+}
+
+function main() returns nil {
+    int idade = 20.5
+    fp altura = "1.80"
+    bool ativo = 1
+    int resto = 7.5 % 2
+    string s = "a" - 1
+    bool b = !idade
+    PI = 3.0
+    Ponto p
+    p.z = 1
+    int arr v = 3
+    v = 5
+}
