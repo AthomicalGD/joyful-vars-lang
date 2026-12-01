@@ -286,11 +286,13 @@ erro em tempo de execucao (linha 4): indice 3 fora do vetor de tamanho 3
 ## Editor: extensão do VS Code
 
 A pasta [editor/vscode](editor/vscode) tem uma extensão que liga os arquivos `.jvl`
-ao servidor de linguagem [jvl_lsp.py](jvl_lsp.py). O servidor reaproveita as fases de
+ao servidor de linguagem [jvl_lsp.py](jvl_lsp.py) e ao compilador `jvc.py`. O servidor reaproveita as fases de
 análise do compilador (parse e visitors 1 e 2), sem gerar código:
 
 | Recurso | Como usar |
 | --- | --- |
+| **Executar** | Botão ▶ no canto superior direito do editor, `Ctrl+F5` ou clique direito → *Executar arquivo*. Salva, compila e roda o programa num terminal integrado, onde você digita a entrada. Erros de compilação aparecem no mesmo terminal, e uma linha no fim mostra o resultado (sucesso, compilação falhou ou o código de saída do programa, por exemplo depois de um erro em tempo de execução). O terminal fica aberto até você apertar Enter. O executável vai para uma pasta temporária (`/tmp/joyful-vars` no Linux, `%TEMP%\joyful-vars` no Windows), sem sujar o repositório. |
+| **Ver LLVM IR** | Ícone ao lado do ▶, `Ctrl+Alt+I` ou clique direito → *Ver LLVM IR*. Abre o IR ao lado do código (sem otimização por padrão; mude em `joyfulVars.irOptimization`). |
 | **Detalhes ao passar o mouse** | Sobre uma função mostra a assinatura (`function fatorial(int n) returns int`); sobre um método, o type dele; sobre uma variável, o tipo, se é global, local, parâmetro, atributo ou constante (`fixed`, com o valor) e a linha da declaração; sobre um type, os atributos e métodos; sobre uma nativa, o que ela faz. Os comentários `//` logo acima da declaração (ou no fim da linha de uma variável) aparecem como documentação. Funciona também dentro de interpolação (`"@c.saldo"`). |
 | **Erros no editor** | Erros léxicos, sintáticos e semânticos sublinhados em vermelho, com a mesma mensagem do `jvc`, enquanto você digita |
 | **Ir para a definição** | `F12` ou `Ctrl`+clique em um nome |
@@ -307,7 +309,7 @@ parse. Com erro semântico, a análise continua e o hover funciona normalmente.
 2. Instale a extensão já empacotada:
 
    ```sh
-   code --install-extension editor/vscode/joyful-vars-0.1.0.vsix
+   code --install-extension editor/vscode/joyful-vars-0.2.3.vsix
    ```
 
    Ou, no VS Code: *Extensões* → `...` → *Instalar do VSIX...*.

@@ -282,16 +282,19 @@ rm -f programa iniciante intermediario avancado soma.ll
 Remove-Item *.exe, soma.ll
 ```
 
-**Extensão do VS Code** (hover, erros sublinhados, F12). Instale uma vez e abra a
-pasta do repositório:
+**Extensão do VS Code** (executar, ver IR, hover, erros sublinhados, F12). Instale uma
+vez (ou de novo, para atualizar) e abra a pasta do repositório:
 
 **Linux / Windows**
 ```bash
-code --install-extension editor/vscode/joyful-vars-0.1.0.vsix
+code --install-extension editor/vscode/joyful-vars-0.2.3.vsix
 code .
 ```
 
 Na demonstração:
+- com um `.jvl` aberto, aperte `Ctrl+F5` (ou o botão ▶): o programa compila e roda no
+  terminal do VS Code, e a entrada é digitada ali mesmo;
+- `Ctrl+Alt+I` abre o LLVM IR ao lado do código (bom para o item b);
 - abra `examples/avancado/acerto.jvl` e passe o mouse sobre `fatorial`, `chamadas`,
   `TAXA` e `Conta`;
 - abra `examples/avancado/erro_semantico.jvl` para mostrar os erros sublinhados.
