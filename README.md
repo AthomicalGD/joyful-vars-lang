@@ -309,7 +309,7 @@ parse. Com erro semântico, a análise continua e o hover funciona normalmente.
 2. Instale a extensão já empacotada:
 
    ```sh
-   code --install-extension editor/vscode/joyful-vars-0.2.2.vsix
+   code --install-extension editor/vscode/joyful-vars-0.2.3.vsix
    ```
 
    Ou, no VS Code: *Extensões* → `...` → *Instalar do VSIX...*.

@@ -287,7 +287,7 @@ vez (ou de novo, para atualizar) e abra a pasta do repositório:
 
 **Linux / Windows**
 ```bash
-code --install-extension editor/vscode/joyful-vars-0.2.2.vsix
+code --install-extension editor/vscode/joyful-vars-0.2.3.vsix
 code .
 ```
 

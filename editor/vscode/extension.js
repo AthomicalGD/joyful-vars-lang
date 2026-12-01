@@ -110,8 +110,13 @@ async function runFile(uri) {
   // houver, executa o programa (a entrada é digitada no próprio terminal) e
   // termina com uma linha de resultado, sem o aviso de "exit code" do VS Code.
   if (runTerminal) runTerminal.dispose();
+  // hideFromUser: as extensões de Python (Python Environments) não "ativam" o
+  // .venv em terminais assim; sem isso elas digitam "source .venv/bin/activate"
+  // dentro do programa, que recebe o texto como entrada. O show() logo abaixo
+  // mostra o terminal normalmente.
   runTerminal = vscode.window.createTerminal({
     name: `Joyful Vars: ${path.basename(t.file)}`,
+    hideFromUser: true,
     shellPath: t.python,
     shellArgs: [path.join(extensionPath, "run_jvl.py"), t.jvc, path.basename(t.file), exe],
     cwd: path.dirname(t.file),
