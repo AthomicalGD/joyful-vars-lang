@@ -1,25 +1,42 @@
 {
   "name": "joyful-vars",
   "displayName": "Joyful Vars",
-  "description": "Suporte à linguagem Joyful Vars (.jvl): cores, erros no editor, detalhes ao passar o mouse e ir para a definição.",
-  "version": "0.1.0",
+  "description": "Suporte à linguagem Joyful Vars (.jvl): executar no terminal integrado, ver o LLVM IR, cores, erros no editor, detalhes ao passar o mouse e ir para a definição.",
+  "version": "0.2.0",
   "publisher": "joyful-vars",
   "license": "MIT",
-  "engines": { "vscode": "^1.82.0" },
-  "categories": ["Programming Languages"],
+  "engines": {
+    "vscode": "^1.82.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
   "main": "./extension.js",
-  "activationEvents": ["onLanguage:jvl"],
+  "activationEvents": [
+    "onLanguage:jvl",
+    "onCommand:joyfulVars.run",
+    "onCommand:joyfulVars.showIr"
+  ],
   "contributes": {
     "languages": [
       {
         "id": "jvl",
-        "aliases": ["Joyful Vars", "jvl"],
-        "extensions": [".jvl"],
+        "aliases": [
+          "Joyful Vars",
+          "jvl"
+        ],
+        "extensions": [
+          ".jvl"
+        ],
         "configuration": "./language-configuration.json"
       }
     ],
     "grammars": [
-      { "language": "jvl", "scopeName": "source.jvl", "path": "./syntaxes/jvl.tmLanguage.json" }
+      {
+        "language": "jvl",
+        "scopeName": "source.jvl",
+        "path": "./syntaxes/jvl.tmLanguage.json"
+      }
     ],
     "configuration": {
       "title": "Joyful Vars",
@@ -33,9 +50,93 @@
           "type": "string",
           "default": "",
           "description": "Caminho do jvl_lsp.py. Vazio: procura na raiz das pastas abertas e nas pastas acima do arquivo .jvl."
+        },
+        "joyfulVars.irOptimization": {
+          "type": "integer",
+          "default": 0,
+          "enum": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "description": "Nível de otimização do LLVM no comando Ver LLVM IR (0 mostra o IR sem otimização, mais fácil de ler)."
         }
       }
-    }
+    },
+    "commands": [
+      {
+        "command": "joyfulVars.run",
+        "title": "Executar arquivo",
+        "category": "Joyful Vars",
+        "icon": "$(play)"
+      },
+      {
+        "command": "joyfulVars.showIr",
+        "title": "Ver LLVM IR",
+        "category": "Joyful Vars",
+        "icon": "$(file-code)"
+      }
+    ],
+    "menus": {
+      "editor/title/run": [
+        {
+          "command": "joyfulVars.run",
+          "when": "resourceLangId == jvl",
+          "group": "navigation@0"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "joyfulVars.showIr",
+          "when": "resourceLangId == jvl",
+          "group": "navigation@1"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "joyfulVars.run",
+          "when": "resourceLangId == jvl",
+          "group": "jvl@1"
+        },
+        {
+          "command": "joyfulVars.showIr",
+          "when": "resourceLangId == jvl",
+          "group": "jvl@2"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "joyfulVars.run",
+          "when": "resourceLangId == jvl",
+          "group": "jvl@1"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "joyfulVars.run",
+          "when": "editorLangId == jvl"
+        },
+        {
+          "command": "joyfulVars.showIr",
+          "when": "editorLangId == jvl"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "joyfulVars.run",
+        "key": "ctrl+f5",
+        "mac": "cmd+f5",
+        "when": "editorLangId == jvl"
+      },
+      {
+        "command": "joyfulVars.showIr",
+        "key": "ctrl+alt+i",
+        "mac": "cmd+alt+i",
+        "when": "editorLangId == jvl"
+      }
+    ]
   },
   "dependencies": {
     "vscode-languageclient": "^9.0.1"
