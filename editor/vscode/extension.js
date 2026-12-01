@@ -11,6 +11,7 @@ const vscode = require("vscode");
 const { LanguageClient, TransportKind } = require("vscode-languageclient/node");
 
 let client;
+let extensionPath;
 
 const isWin = process.platform === "win32";
 
@@ -105,13 +106,14 @@ async function runFile(uri) {
   if (!t) return;
   const exe = outputPath(t.file, isWin ? ".exe" : "");
   // O terminal roda o Python direto (sem shell): não há diferença de aspas entre
-  // bash, PowerShell e cmd. O jvc compila, mostra erros se houver e, com --run,
-  // executa o programa; a entrada do programa é digitada no próprio terminal.
+  // bash, PowerShell e cmd. O run_jvl.py compila com o jvc, mostra os erros se
+  // houver, executa o programa (a entrada é digitada no próprio terminal) e
+  // termina com uma linha de resultado, sem o aviso de "exit code" do VS Code.
   if (runTerminal) runTerminal.dispose();
   runTerminal = vscode.window.createTerminal({
     name: `Joyful Vars: ${path.basename(t.file)}`,
     shellPath: t.python,
-    shellArgs: [t.jvc, path.basename(t.file), "--no-ir", "--run", "-o", exe],
+    shellArgs: [path.join(extensionPath, "run_jvl.py"), t.jvc, path.basename(t.file), exe],
     cwd: path.dirname(t.file),
     env: { PYTHONIOENCODING: "utf-8" },
   });
@@ -170,6 +172,7 @@ function startServer(context) {
 }
 
 function activate(context) {
+  extensionPath = context.extensionPath;
   context.subscriptions.push(
     vscode.commands.registerCommand("joyfulVars.run", runFile),
     vscode.commands.registerCommand("joyfulVars.showIr", showIr),

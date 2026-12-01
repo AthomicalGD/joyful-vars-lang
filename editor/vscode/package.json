@@ -2,7 +2,7 @@
   "name": "joyful-vars",
   "displayName": "Joyful Vars",
   "description": "Suporte à linguagem Joyful Vars (.jvl): executar no terminal integrado, ver o LLVM IR, cores, erros no editor, detalhes ao passar o mouse e ir para a definição.",
-  "version": "0.2.0",
+  "version": "0.2.2",
   "publisher": "joyful-vars",
   "license": "MIT",
   "engines": {
